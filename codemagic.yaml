@@ -44,7 +44,6 @@ workflows:
             --export-options-plist=/Users/builder/export_options.plist
     artifacts:
       - build/ios/ipa/*.ipa
-      - /tmp/xcodebuild_logs/*.log
       - build/symbols/**
     publishing:
       app_store_connect:
