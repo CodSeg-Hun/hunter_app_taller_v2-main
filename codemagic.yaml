@@ -34,8 +34,9 @@ workflows:
       cocoapods: default
       groups:
         - api_config                       # grupo con la variable secreta DESA_JSON
-      vars:
-        APP_STORE_APPLE_ID: ""             # ID numérico de la app en App Store Connect (opcional)
+      # Opcional: para numerar el build automáticamente desde TestFlight, añade
+      #   vars:
+      #     APP_STORE_APPLE_ID: "1234567890"   # ID numérico de la app en App Store Connect
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.AppTaller.miapp
