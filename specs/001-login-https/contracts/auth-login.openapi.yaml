@@ -1,0 +1,161 @@
+openapi: 3.0.3
+info:
+  title: ApiTaller — Login (subconjunto)
+  version: v1
+  description: >
+    Contrato REAL del login, extraído del Swagger de ApiTaller (ambiente
+    Desa) para la spec 001-login-https. Flujo en 2 pasos:
+    1) POST /Login con credenciales de SERVICIO → Token.
+    2) GET /LoginTaller con Bearer Token + credenciales del USUARIO → rol.
+    Fuente: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa/swagger/v1/swagger.json
+servers:
+  - url: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa
+    description: Desarrollo
+security:
+  - Bearer: []
+paths:
+  /Login:
+    post:
+      tags: [Login]
+      operationId: loginServicio
+      summary: Obtiene el token del API con las credenciales de servicio.
+      description: >
+        Las credenciales de servicio NO deben quedar en el código ni en git.
+        En desarrollo se inyectan desde config/desa.json (ver plan.md).
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginAPI'
+      responses:
+        '200':
+          description: Token emitido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UsuarioDTO'
+        '401':
+          description: Credenciales de servicio inválidas (comportamiento a confirmar).
+  /LoginTaller:
+    get:
+      tags: [LoginTaller]
+      operationId: loginTaller
+      summary: Valida al usuario del taller y devuelve sus datos y rol.
+      description: >
+        Requiere el Bearer de /Login (sin token responde 401, verificado el
+        15/10/2026). La contraseña viaja en la query: se recomendó al backend
+        migrarlo a POST con body.
+      parameters:
+        - name: usuario
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: password
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: subsidiaria
+          in: query
+          required: true
+          description: >
+            Id de la subsidiaria elegida en el login (HU-4): Ecuador = 2,
+            Colombia = 4, Perú = 3, Chile = 5. (Desa responde igual
+            sin ella, verificado 15/10/2026, pero la app siempre la envía.)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: >
+            Resultado de la validación (claves en camelCase). Válido = codigo
+            "1"; inválido = codigo "-1". ADVERTENCIA (15/10/2026): en Desa
+            responde "CORRECTO" aunque la clave sea errada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginTallerResp'
+              examples:
+                valido:
+                  value:
+                    respuesta:
+                      - {codigo: '1', nombre: HECTOR ALAY C., usuarioId: '1161.0', mensaje: CORRECTO, super: T, taller: '13', convenio: N}
+                incorrecto:
+                  value:
+                    respuesta:
+                      - {codigo: '-1', nombre: '', usuarioId: '0.0', mensaje: USUARIO INCORRECTO, super: N, taller: '0', convenio: N}
+        '400':
+          description: Datos en blanco.
+          content:
+            application/json:
+              example:
+                statusCode: 400
+                isSuccess: false
+                messages: [Error, Datos enviados en Blanco]
+                result: null
+        '401':
+          description: Falta el Bearer o expiró.
+components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+      description: "Token de /Login, enviado como `Authorization: Bearer <token>`."
+  schemas:
+    LoginAPI:
+      type: object
+      required: [usuarioAPI, passAPI]
+      properties:
+        usuarioAPI:
+          type: string
+        passAPI:
+          type: string
+          format: password
+    UsuarioDTO:
+      type: object
+      properties:
+        Usuario:
+          type: string
+          nullable: true
+        Token:
+          type: string
+          nullable: true
+    LoginTallerResp:
+      type: object
+      properties:
+        respuesta:
+          type: array
+          nullable: true
+          items:
+            $ref: '#/components/schemas/LoginTallerDTO'
+    LoginTallerDTO:
+      type: object
+      properties:
+        Codigo:
+          type: string
+          nullable: true
+        Nombre:
+          type: string
+          nullable: true
+        UsuarioId:
+          type: string
+          nullable: true
+        Mensaje:
+          type: string
+          nullable: true
+        Super:
+          type: string
+          nullable: true
+          description: >
+            Código de rol (confirmado 15/10/2026; "N" = sin rol en usuario inválido):
+            S Supervisor → todas; V Supervisor/Técnico/Recepción → todas;
+            R Receptor → recepcion, turno; T Técnico/Recepción → recepcion, turno, chequeo.
+          enum: [S, R, V, T, N]
+        Taller:
+          type: string
+          nullable: true
+        Convenio:
+          type: string
+          nullable: true

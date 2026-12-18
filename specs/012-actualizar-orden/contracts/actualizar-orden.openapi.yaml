@@ -1,0 +1,60 @@
+openapi: 3.0.3
+info:
+  title: ApiTaller — Auditoría de la orden (ActualizarOrden)
+  version: v1
+  description: >
+    Contrato de la spec 012-actualizar-orden. La tablet llama a ActualizarOrden tras cada
+    guardado que salió bien (Recepción, Asignación, Chequeo, Salida y Control de Calidad) para
+    la auditoría de la orden. Cuerpo dado por el usuario el 27/11/2026; la respuesta aún no se
+    conoce (la app no la usa). Ejemplos con datos de Desa (OS1025141924).
+servers:
+  - url: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa
+    description: Desarrollo
+security:
+  - Bearer: []
+paths:
+  /ActualizarOrden:
+    post:
+      tags: [Auditoria]
+      operationId: actualizarOrden
+      summary: 'Registra que la tablet grabó un evento de la orden (escribe en el servidor).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [subsidiaria, ordenid, orden, estado, accion]
+              properties:
+                subsidiaria: { type: string, description: 'Subsidiaria del login (Ecuador 2, Colombia 4, Perú 3, Chile 5)', example: '2' }
+                ordenid: { type: string, description: Id de la orden de servicio, example: '3465226' }
+                orden: { type: string, description: OS con prefijo, example: OS1025141924 }
+                estado:
+                  type: string
+                  description: >
+                    REC recepción · ASG asignación · CHE chequeo · SAL salida de vehículo ·
+                    TEC control de calidad técnico · EJC ejecutar comando · CCS control de
+                    calidad supervisor.
+                  enum: [REC, ASG, CHE, SAL, TEC, EJC, CCS]
+                  example: REC
+                accion: { type: string, enum: [orden], example: orden }
+            example:
+              subsidiaria: '2'
+              ordenid: '3465226'
+              orden: OS1025141924
+              estado: REC
+              accion: orden
+      responses:
+        '200':
+          description: 'Registrado (Desa, 30/11/2026). La app no usa la respuesta.'
+          content:
+            application/json:
+              example:
+                results: { id: '3469646', orden: OS1025141933, estado: '11', mensaje: Modificado........ }
+        default:
+          description: 'Error. La app no lo muestra al usuario: queda en la traza [API].'
+components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer

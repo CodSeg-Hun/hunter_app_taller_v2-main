@@ -1,0 +1,53 @@
+openapi: 3.0.3
+info:
+  title: ApiTaller — Datos del dispositivo en el Chequeo
+  version: v1
+  description: >
+    Contrato de la spec 013-datos-dispositivo. ConsultaOrdenes opción 2 (acción de cada O/T, decide
+    el combo Estado) y opción 5 (datos del dispositivo según su tipo), como los usa Android
+    poblar_datos_dispositivo. Ejemplos con datos ficticios.
+servers:
+  - url: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa
+    description: Desarrollo
+security:
+  - Bearer: []
+paths:
+  /ConsultaOrdenes:
+    get:
+      tags: [Chequeo]
+      operationId: consultaOrdenesDispositivo
+      summary: 'Opción 2: O/T de la orden con su acción. Opción 5: datos del dispositivo.'
+      parameters:
+        - { name: ordenServicio, in: query, required: true, description: Id de la orden de servicio, schema: { type: string, example: '3469646' } }
+        - { name: opcion, in: query, required: true, schema: { type: string, enum: ['2', '5'] } }
+        - { name: dispositivo, in: query, required: true, description: 'Opción 5: código del dispositivo (opción 4); opción 2: vacío', schema: { type: string, example: '868589061133867' } }
+        - { name: subsidiaria, in: query, required: true, schema: { type: string, example: '2' } }
+      responses:
+        '200':
+          description: >
+            Opción 2: una fila por O/T; la primera acción conocida (001, 002, 003, 006 y 011 solo
+            en tipo 002) decide el combo Estado. Opción 5: results[0] con el dispositivo; tipo 001
+            (LoJack) usa activacion, respuesta, serie (Number Box) y ubicacion; tipo 002 (rastreo)
+            usa serie, unidad, modelo, vid, ip, simcard, ubicacion, servidor, firmware, respuesta,
+            script y apn. ip o simcard "0" → "Dispositivo no parametrizado".
+          content:
+            application/json:
+              examples:
+                opcion2:
+                  value:
+                    results:
+                      - { ordentrabajo: OT0000100001, dispositivo: '868589061133867', tipodispositivo: '002', accion: '011', entregadirecta: N }
+                      - { ordentrabajo: OT0000100002, dispositivo: '868589061133867', tipodispositivo: '002', accion: '003', entregadirecta: N }
+                opcion5Rastreo:
+                  value:
+                    results:
+                      - { tipo: '002', serie: '868589061133867', unidad: QUECLINK, modelo: GV-310 LAU, vid: '868589061133867', ip: '106169179', simcard: '8934076400015309621', ubicacion: '', servidor: HECTOR, firmware: Queclink Firmware, respuesta: '', script: GV310LAU_HM_23121200.gv310lau, apn: mtm.movistar.ec }
+                opcion5LoJack:
+                  value:
+                    results:
+                      - { tipo: '001', serie: '1000001', activacion: 59F7617, respuesta: QQAS3, ubicacion: '' }
+components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer

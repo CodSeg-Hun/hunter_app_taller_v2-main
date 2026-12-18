@@ -1,0 +1,517 @@
+openapi: 3.0.3
+info:
+  title: ApiTaller — Formulario de Chequeo (consultas y escrituras)
+  version: v1
+  description: >
+    Contrato de ConsultaOrdenes (opciones 1–5), ConsultasGeneralesNetsuite
+    (opcionWs 7), ConsultasGenerales (opcionWs 3), ConsultarIncidencias,
+    Grabatrabajos, GrabaIncidencia, ImagentoServer (origen CHE) y
+    EnviarEmailFoto para la spec 008-chequeo-formulario. Las consultas se
+    verificaron en Desa el 29/10/2026 con OS1025141883 (idOrdenServicio
+    3454477, OT0000172421). Grabatrabajos se probó en Desa (05–09/11/2026:
+    respondió HTTP 200 con un error de Netsuite). Las respuestas de
+    GrabaIncidencia, ImagentoServer y EnviarEmailFoto no están confirmadas
+    (T014). RecepcionDocumentoTecnico: ver la spec 010. Campos tomados del
+    Swagger, de lib/repositories/chequeo_form_mapper.dart, chequeo_mapper.dart
+    y test/chequeo_form_test.dart.
+    Fuente: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa/swagger/v1/swagger.json
+servers:
+  - url: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa
+    description: Desarrollo
+security:
+  - Bearer: []
+paths:
+  /ConsultaOrdenes:
+    get:
+      tags: [Chequeo]
+      operationId: consultaOrdenes
+      summary: Datos de la orden para las pestañas del formulario según opcion (1–5).
+      description: >
+        Al abrir el formulario se piden en paralelo las opciones 1–4 (con
+        ConsultasGeneralesNetsuite, ConsultasGenerales y ConsultarIncidencias);
+        luego la opción 5 con el dispositivo de la O/T (opción 2) o, si no
+        tiene, el primero de la opción 4. Cambiar el combo Dispositivo vuelve
+        a pedir la opción 5. Las opciones 2 y 4 tardaron 8–11 s; la app espera
+        hasta 90 s.
+      parameters:
+        - name: ordenServicio
+          in: query
+          required: true
+          description: >
+            idOrdenServicio de la fila de ConsultaData (id interno). Con el
+            número de OS el servidor tarda más de 30 s. Sin él, la app no
+            consulta y avisa (FR-001).
+          schema: { type: string, example: '3454477' }
+        - name: opcion
+          in: query
+          required: true
+          description: >
+            1 = vehículo y cliente · 2 = O/Trabajo de la orden · 3 = servicios ·
+            4 = dispositivos de la orden (combo) · 5 = datos de un dispositivo
+          schema: { type: string, enum: ['1', '2', '3', '4', '5'] }
+        - name: dispositivo
+          in: query
+          required: true
+          allowEmptyValue: true
+          description: 'Vacío ("") salvo en la opción 5: código del combo de la opción 4'
+          schema: { type: string, example: HUNTERJORGERF1 }
+        - { name: subsidiaria, in: query, required: true, description: Id de la subsidiaria de la sesión, schema: { type: string, example: '2' } }
+      responses:
+        '200':
+          description: >
+            JSON serializado como texto (el Swagger lo declara string); abajo ya
+            decodificado. La lista llega en "results" (la app también acepta
+            "respuesta").
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResultsResp' }
+              examples:
+                opcion1:
+                  summary: 'Opción 1: una fila con vehículo y cliente (datos personales ficticios)'
+                  value:
+                    results:
+                      - idordenservicio: '3454477'
+                        ordenservicio: OS1025141883
+                        vehiculo: 'PLC.:GXX-0000 MOT.:MOT0000000 CHA.:CHA0000000 MAR.:NISSAN TIP.:JEEP MOD.:XTRAIL COL.:AZUL'
+                        placa: GXX-0000
+                        motor: MOT0000000
+                        chasis: CHA0000000
+                        marca: NISSAN
+                        modelo: XTRAIL
+                        color: AZUL
+                        anio: '2015'
+                        cliente: CLIENTE DE PRUEBA
+                        identificacion: '0900000001'
+                        direccion: AV. DE PRUEBA
+                        telefono: '0990000000'
+                        contacto: CONTACTO DE PRUEBA
+                        comentario: ''
+                opcion2:
+                  summary: 'Opción 2: una fila por O/Trabajo de la orden'
+                  value:
+                    results:
+                      - idordentrabajo: '172421'
+                        ordentrabajo: OT0000172421
+                        estadoOT: O - PROCESANDO
+                        producto: VENT HUNTER RASTREO LITE EQUIPO
+                        grupo: MON - MONITOREO
+                        dispositivo: HUNTERJORGERF1
+                        tipodispositivo: '001'
+                        fechatrabajo: 04/09/2026
+                        horatrabajo: '9:28'
+                        novedades: ''
+                        observaciones: ''
+                opcion3:
+                  summary: 'Opción 3: servicios de la orden'
+                  value:
+                    results:
+                      - { idservicio: '001', nombreservicio: APERTURA DE SEGUROS }
+                      - { idservicio: '002', nombreservicio: PARALIZACION DE VEHICULO }
+                opcion4:
+                  summary: 'Opción 4: combo de dispositivos ("NINGUN" llega con código numérico 0)'
+                  value:
+                    results:
+                      - { codigo: 0, descripcion: NINGUN }
+                      - { codigo: HUNTERJORGERF1, descripcion: MON - HUNTERJORGERF1 }
+                opcion5:
+                  summary: 'Opción 5: datos del dispositivo (valores ficticios)'
+                  value:
+                    results:
+                      - tipo: '002'
+                        serie: HUNTERJORGERF1
+                        unidad: CALAMP
+                        modelo: LMU2630
+                        vid: V0000
+                        ip: 10.0.0.1
+                        simcard: '8959300000000000000'
+                        ubicacion: '32'
+                        servidor: S1
+                        firmware: F1
+                        script: SC1
+                        apn: internet
+        '401':
+          description: Token vencido. La app renueva el token y reintenta una vez.
+  /ConsultasGeneralesNetsuite:
+    get:
+      tags: [Chequeo]
+      operationId: consultaEstadosDispositivo
+      summary: Catálogo Estado del dispositivo (opcionWs=7).
+      description: >
+        El formulario también pide opcionWs=6 (catálogo de la pestaña Motivo,
+        el mismo de Novedad: ver la spec 007). En producción los parámetros son
+        otros: confirmar antes de salir a producción (pregunta abierta 3).
+      parameters:
+        - name: opcionWs
+          in: query
+          required: true
+          description: 7 = estados del dispositivo · 6 = catálogo de Motivo (spec 007)
+          schema: { type: string, enum: ['7', '6'] }
+        - { name: subsidiaria, in: query, required: true, schema: { type: string, example: '2' } }
+      responses:
+        '200':
+          description: >
+            JSON serializado como texto; abajo ya decodificado. 12 estados
+            (001 - INSTALADO … 012 - REGULARIZACIÓN). El combo muestra la
+            descripción y Grabatrabajos recibe el código.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResultsResp' }
+              example:
+                results:
+                  - { codigo: '1', descripcion: 001 - INSTALADO }
+        '401':
+          description: Token vencido. La app renueva el token y reintenta una vez.
+  /ConsultasGenerales:
+    get:
+      tags: [Chequeo]
+      operationId: consultaEstadosOrden
+      summary: Catálogo Estado de la orden (opcionWs=3), pestaña Ordenes.
+      parameters:
+        - { name: usuario, in: query, required: true, description: usuarioId de LoginTaller, schema: { type: string, example: '1617' } }
+        - { name: opcionWs, in: query, required: true, schema: { type: string, enum: ['3'] } }
+        - { name: incidencia, in: query, required: true, schema: { type: string, enum: ['0'] } }
+        - { name: dispositivo, in: query, required: true, allowEmptyValue: true, description: Vacío, schema: { type: string } }
+        - { name: tipoDispositivo, in: query, required: true, allowEmptyValue: true, description: Vacío, schema: { type: string } }
+        - { name: subsidiaria, in: query, required: true, schema: { type: string, example: '2' } }
+      responses:
+        '200':
+          description: >
+            JSON directo (ComboResp). 6 estados: ASIGNADO, REVISADO, TRABAJANDO,
+            NOVEDAD, FINALIZADO, SIN DESCRIPCION; la descripción puede traer
+            espacios al final. Grabatrabajos recibe el código (S = ASIGNADO,
+            I = FINALIZADO). El combo inicia en el primero (pregunta abierta 2).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ComboResp' }
+              example:
+                respuesta:
+                  - { codigo: S, descripcion: 'ASIGNADO ' }
+                  - { codigo: I, descripcion: FINALIZADO }
+        '401':
+          description: Token vencido. La app renueva el token y reintenta una vez.
+  /ConsultarIncidencias:
+    get:
+      tags: [Chequeo]
+      operationId: consultarIncidencias
+      summary: Historial de incidencias de la orden (pestaña Motivo).
+      parameters:
+        - { name: ordenServicio, in: query, required: true, description: idOrdenServicio (id interno), schema: { type: string, example: '3454477' } }
+        - { name: subsidiaria, in: query, required: true, schema: { type: string, example: '2' } }
+      responses:
+        '200':
+          description: >
+            Con incidencias, las OS 3465123 y 3465226 respondieron {} (11/11/2026):
+            IncidenciaResp no tenía propiedades y la app muestra "La orden tiene
+            incidencias, pero el servicio no envía el detalle". El Swagger actual
+            declara respuesta[] con IncidenciaDTO; sin verificar con una
+            respuesta real (pregunta abierta 1, T007). La app une los valores de
+            cada fila con " · " (lee results, respuesta o result).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IncidenciaResp' }
+              example: {}
+        '400':
+          description: >
+            Rareza: "No se existen datos" significa que la orden NO tiene
+            incidencias; la app lo toma como lista vacía (FR-002). Cualquier
+            otro 400 sí es un error.
+          content:
+            application/json:
+              example:
+                statusCode: 400
+                isSuccess: false
+                messages: ['Error, No se existen datos, Verificar']
+                result: null
+        '401':
+          description: Token vencido. La app renueva el token y reintenta una vez.
+  /Grabatrabajos:
+    post:
+      tags: [Chequeo]
+      operationId: grabaTrabajos
+      summary: Finalizar chequeo (escribe en el servidor).
+      description: >
+        Escribe en el servidor. Se envía tras la ventana "JSON a enviar".
+        Netsuite procesa la O/T: con 45 s se cortaba; la app espera hasta
+        4 min. Rareza: responde HTTP 200 aunque falle; la app busca
+        "mensaje": "Error…" en el cuerpo y lo trata como error. Tras grabar,
+        el listado repite ConsultaData para confirmar (T022).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GuardarTrabajoDTO' }
+            example:
+              idsupervisor: ''
+              idtecnico: '2620'
+              ubicacion: '32'
+              estadodispositivo: '1'
+              comentario: Sin comentario
+              idordentrabajo: '172421'
+              serie: HUNTERJORGERF1
+              estadotrabajo: I
+              ordenservicio: '3454477'
+              latitud: '-2.18'
+              longitud: '-79.88'
+              ordentrabajo: OT0000172421
+              servicio: ''
+              servcomentario: ''
+              sensors: ''
+              subsidiaria: '2'
+              orden: ''
+              usuario: '1617'
+              archivobit: ''
+              origen: ''
+              secuencial: ''
+      responses:
+        '200':
+          description: >
+            Texto (el Swagger lo declara string). Éxito y fallo llegan con HTTP
+            200; el contenido del éxito está sin confirmar.
+          content:
+            application/json:
+              schema: { type: string }
+              examples:
+                error:
+                  summary: Fallo observado (técnico enviado con usuarioId en vez del código de Netsuite)
+                  value: '{"results":{"results":[{"id":0,"mensaje":"Error al procesar la orden de trabajo-Ha ingresado un valor de campo no válido 1617 para el siguiente campo: custrecord_ht_ot_tecnicoasignacion"}]}}'
+        '401':
+          description: Token vencido. La app renueva el token y reintenta una vez.
+  /GrabaIncidencia:
+    get:
+      tags: [Chequeo]
+      operationId: grabaIncidencia
+      summary: Motivo › Enviar (GET que escribe en el servidor).
+      description: >
+        Aunque es GET, escribe en el servidor: graba el motivo/novedad de la
+        orden. También lo usa Novedad › Grabar (spec 007). Se envía tras la
+        ventana "JSON a enviar"; la app espera hasta 45 s.
+      parameters:
+        - { name: id1, in: query, required: true, description: Código del catálogo de Motivo (ConsultasGeneralesNetsuite opcionWs 6), schema: { type: string, example: '13' } }
+        - { name: id2, in: query, required: true, description: 'Comentario escrito por el usuario (Android enviaba la descripción del motivo)', schema: { type: string, example: Cliente no llegó a la cita } }
+        - { name: ordenServicio, in: query, required: true, description: idOrdenServicio (id interno), schema: { type: string, example: '3454477' } }
+        - { name: usuario, in: query, required: true, description: UsuarioNet del login (código de Netsuite), schema: { type: string, example: '2650' } }
+        - { name: latitud, in: query, required: true, description: GPS al enviar, schema: { type: string, example: '-2.15' } }
+        - { name: longitud, in: query, required: true, description: GPS al enviar, schema: { type: string, example: '-79.89' } }
+        - { name: turnoId, in: query, required: true, schema: { type: string, enum: ['0'] } }
+        - { name: subsidiaria, in: query, required: true, schema: { type: string, example: '2' } }
+      responses:
+        '200':
+          description: >
+            Texto; contenido sin confirmar. La app trata "mensaje": "Error…" en
+            el cuerpo como fallo.
+          content:
+            application/json:
+              schema: { type: string }
+        '401':
+          description: Token vencido. La app renueva el token y reintenta una vez.
+  /ImagentoServer:
+    post:
+      tags: [Chequeo]
+      operationId: imagenToServerChequeo
+      summary: Sube UNA foto del chequeo, origen CHE (escribe en el servidor).
+      description: >
+        Escribe en el servidor. Una llamada por foto (FotoDTO no tiene
+        secuencial); las fotos ya subidas no se reenvían. Al terminar se llama
+        EnviarEmailFoto. La app espera hasta 60 s por foto. El backend pasó
+        esta ruta de GET a POST el 09/11/2026; el GET también escribía, no
+        usarlo como consulta.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FotoDTO' }
+            example:
+              orden: '3454477'
+              usuario: '2650'
+              archivobit: iVBORw0KGgoAAAANSUhEUgAA…
+              origen: CHE
+              subsidiaria: '2'
+      responses:
+        '200':
+          description: >
+            Arreglo JSON serializado como texto. Éxito = cODIGO "1"; cualquier
+            otra respuesta es fallo. Forma tomada de ImagentoServerRecepcion
+            (spec 005); sin confirmar para el origen CHE.
+          content:
+            application/json:
+              schema: { type: string }
+              example: '[{"cODIGO":"1","mENSAJE":"Imagen guardada en el servidor"}]'
+        '401':
+          description: Token vencido. La app renueva el token y reintenta una vez.
+  /EnviarEmailFoto:
+    get:
+      tags: [Chequeo]
+      operationId: enviarEmailFoto
+      summary: Envía el correo de las fotos del chequeo (GET que escribe en el servidor).
+      description: >
+        Aunque es GET, escribe en el servidor: envía un correo. Se llama una
+        vez, después de subir todas las fotos con ImagentoServer. La app espera
+        hasta 45 s.
+      parameters:
+        - { name: ordenServicio, in: query, required: true, description: idOrdenServicio (id interno), schema: { type: string, example: '3454477' } }
+        - { name: usuario, in: query, required: true, description: UsuarioNet del login, schema: { type: string, example: '2650' } }
+        - { name: latitud, in: query, required: true, schema: { type: string, example: '-2.15' } }
+        - { name: longitud, in: query, required: true, schema: { type: string, example: '-79.89' } }
+        - { name: ordentrabajo, in: query, required: true, description: '"OT" + número', schema: { type: string, example: OT0000172421 } }
+        - { name: subsidiaria, in: query, required: true, schema: { type: string, example: '2' } }
+      responses:
+        '200':
+          description: >
+            Texto; contenido sin confirmar. La app trata "mensaje": "Error…" en
+            el cuerpo como fallo.
+          content:
+            application/json:
+              schema: { type: string }
+        '401':
+          description: Token vencido. La app renueva el token y reintenta una vez.
+components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ResultsResp:
+      type: object
+      description: >
+        Envoltorio de ConsultaOrdenes y ConsultasGeneralesNetsuite. Según la
+        opción, las filas son FilaOrden, FilaTrabajo, FilaServicio, ComboDTO o
+        FilaDispositivo.
+      properties:
+        results:
+          type: array
+          items: { type: object, additionalProperties: true }
+    FilaOrden:
+      type: object
+      description: ConsultaOrdenes opción 1 (una fila).
+      properties:
+        idordenservicio: { type: string }
+        ordenservicio: { type: string, example: OS1025141883 }
+        vehiculo: { type: string, description: 'Texto ya armado: PLC.: MOT.: CHA.: MAR.: TIP.: MOD.: COL. (la app saca de aquí el tipo)' }
+        placa: { type: string }
+        motor: { type: string }
+        chasis: { type: string }
+        marca: { type: string }
+        modelo: { type: string }
+        color: { type: string }
+        anio: { type: string }
+        cliente: { type: string }
+        identificacion: { type: string }
+        direccion: { type: string }
+        telefono: { type: string }
+        contacto: { type: string }
+        comentario: { type: string }
+        ubicacion: { type: string, description: La app lo lee; no verificado en Desa }
+        idcliente: { type: string, description: La app lo lee; no verificado en Desa }
+        idvehiculo: { type: string, description: La app lo lee; no verificado en Desa }
+    FilaTrabajo:
+      type: object
+      description: ConsultaOrdenes opción 2 (una fila por O/Trabajo).
+      properties:
+        idordentrabajo: { type: string }
+        ordentrabajo: { type: string, example: OT0000172421 }
+        estadoOT: { type: string, example: O - PROCESANDO }
+        producto: { type: string }
+        grupo: { type: string, example: MON - MONITOREO }
+        dispositivo: { type: string, description: Código para la opción 5 }
+        tipodispositivo: { type: string, example: '001' }
+        fechatrabajo: { type: string, example: 04/09/2026 }
+        horatrabajo: { type: string, example: '9:28' }
+        novedades: { type: string }
+        observaciones: { type: string }
+        accion: { type: string, description: 'Decide el combo Estado de la pestaña Dispositivo (001, 002, 003, 006, 011)' }
+        entregadirecta: { type: string, enum: [S, N], description: 'Nombre real del campo sin confirmar (T021)' }
+    FilaServicio:
+      type: object
+      description: ConsultaOrdenes opción 3.
+      properties:
+        idservicio: { type: string }
+        nombreservicio: { type: string }
+        servicioami: { type: string }
+        grupo: { type: string }
+    FilaDispositivo:
+      type: object
+      description: >
+        ConsultaOrdenes opción 5 (una fila). tipo 001 = LoJack (activacion,
+        respuesta) · 002 = rastreo; en 002 con ip o simcard "0" el dispositivo
+        se marca como no parametrizado.
+      properties:
+        tipo: { type: string, enum: ['001', '002'] }
+        serie: { type: string }
+        unidad: { type: string }
+        modelo: { type: string }
+        vid: { type: string }
+        ip: { type: string }
+        simcard: { type: string }
+        ubicacion: { type: string, description: Va en Grabatrabajos.ubicacion }
+        servidor: { type: string }
+        firmware: { type: string }
+        script: { type: string }
+        apn: { type: string }
+        imei: { type: string }
+        celular: { type: string }
+        activacion: { type: string }
+        respuesta: { type: string }
+    ComboDTO:
+      type: object
+      properties:
+        codigo: { type: string, description: 'Puede llegar como número (0 en la opción 4)' }
+        descripcion: { type: string, description: Puede traer espacios al final }
+    ComboResp:
+      type: object
+      properties:
+        respuesta:
+          type: array
+          items: { $ref: '#/components/schemas/ComboDTO' }
+    IncidenciaResp:
+      type: object
+      description: Según el Swagger actual; sin verificar con una respuesta real.
+      properties:
+        respuesta:
+          type: array
+          items: { $ref: '#/components/schemas/IncidenciaDTO' }
+    IncidenciaDTO:
+      type: object
+      properties:
+        secuencia: { type: string }
+        comentario: { type: string }
+        fecha: { type: string }
+        usuario: { type: string }
+        incidencia: { type: string }
+        correo: { type: string }
+    GuardarTrabajoDTO:
+      type: object
+      description: >
+        Los 21 campos, todos string, en el orden de ws.Graba_trabajos de
+        Android. Van vacíos a propósito los de origen desconocido.
+      properties:
+        idsupervisor: { type: string, description: 'UsuarioNet si graba un supervisor (S/V); vacío si graba un técnico' }
+        idtecnico: { type: string, description: 'Código de Netsuite del técnico de la O/T (idtecnico de ConsultaData) o UsuarioNet; nunca el usuarioId (Netsuite lo rechaza)' }
+        ubicacion: { type: string, description: Ubicación del dispositivo (opción 5) }
+        estadodispositivo: { type: string, description: Código de ConsultasGeneralesNetsuite opcionWs 7 }
+        comentario: { type: string, description: 'Comentario de la O/T; "Sin comentario" si no se escribe' }
+        idordentrabajo: { type: string }
+        serie: { type: string, description: Código del dispositivo elegido (opción 4) }
+        estadotrabajo: { type: string, description: Código de ConsultasGenerales opcionWs 3 }
+        ordenservicio: { type: string, description: idOrdenServicio (id interno) }
+        latitud: { type: string, description: 'GPS al finalizar; vacío si no hay permiso' }
+        longitud: { type: string, description: 'GPS al finalizar; vacío si no hay permiso' }
+        ordentrabajo: { type: string, example: OT0000172421 }
+        servicio: { type: string, description: Vacío (origen desconocido) }
+        servcomentario: { type: string, description: Vacío (origen desconocido) }
+        sensors: { type: string, description: Vacío (origen desconocido) }
+        subsidiaria: { type: string }
+        orden: { type: string, description: Vacío (campo de fotos) }
+        usuario: { type: string, description: usuarioId de LoginTaller }
+        archivobit: { type: string, description: Vacío (campo de fotos) }
+        origen: { type: string, description: Vacío (campo de fotos) }
+        secuencial: { type: string, description: Vacío (campo de fotos) }
+    FotoDTO:
+      type: object
+      required: [orden, usuario, archivobit, origen, subsidiaria]
+      properties:
+        orden: { type: string, description: idOrdenServicio (id interno) }
+        usuario: { type: string, description: UsuarioNet del login }
+        archivobit: { type: string, description: Imagen en base64 completa (sin prefijo data) }
+        origen: { type: string, enum: [CHE], description: Fijo para las fotos del chequeo }
+        subsidiaria: { type: string, description: Id de la subsidiaria de la sesión }

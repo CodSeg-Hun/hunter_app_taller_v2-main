@@ -1,0 +1,66 @@
+openapi: 3.0.3
+info:
+  title: ApiTaller — Recepción del técnico, acta en PDF (RutaDocumentoFirma)
+  version: v1
+  description: >
+    Contrato de GET /RutaDocumentoFirma para la spec 009-recepcion-tecnico-pdf.
+    Parámetros y tipos del Swagger de ApiTaller (Desa, tag Trabajo); valores según
+    fetchRutaActa (lib/repositories/api_taller_repository.dart) y
+    test/chequeo_form_test.dart. Solo lectura.
+    Verificado en Desa el 06/11/2026: OS1025141923 y OS1025141924 (recepcionado=true
+    en ConsultaData) devuelven una RUTA cuyo PDF existe (329 KB); OS1025141883
+    (recepcionado=false) devuelve RUTA pero el PDF da 404. El Swagger declara la
+    respuesta como string; en Desa llega JSON con results[].RUTA.
+    Fuente: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa/swagger/v1/swagger.json
+servers:
+  - url: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa
+    description: Desarrollo
+security:
+  - Bearer: []
+paths:
+  /RutaDocumentoFirma:
+    get:
+      tags: [Trabajo]
+      operationId: rutaDocumentoFirma
+      summary: URL del acta de recepción (PDF) de una O/S. Solo lectura.
+      description: >
+        La app lo llama al abrir la pantalla Recepción de Taller, que solo se abre para
+        O/T con recepcionado=true en ConsultaData (si no, va directo al formulario de
+        Chequeo). Timeout de la app: 90 s.
+        Rareza: el servidor arma la URL aunque el PDF no exista. La app descarga la RUTA
+        con un GET simple (sin Bearer), codificando las tildes con Uri.encodeFull, y
+        trata el 404 de esa descarga como "No se encontró el acta de recepción de esta
+        O/S". Cualquier error muestra Reintentar y no bloquea Con/Sin Novedad ni Grabar.
+      parameters:
+        - { name: vehiculo, in: query, required: true, description: idVehiculo de la fila de ConsultaData, schema: { type: string, example: '645107' } }
+        - { name: orden, in: query, required: true, description: 'OS con prefijo "OS" (fila de ConsultaData)', schema: { type: string, example: OS1025141923 } }
+        - { name: tipo, in: query, required: true, description: 'Fijo "RECEP" (acta de recepción). Android también tiene ENTRE (acta de entrega) y REVEH; no se usan en esta pantalla (pregunta abierta 1)', schema: { type: string, example: RECEP } }
+        - { name: subsidiaria, in: query, required: true, description: Id de la subsidiaria de la sesión, schema: { type: string, example: '2' } }
+      responses:
+        '200':
+          description: >
+            Una fila con RUTA: URL https del PDF en www.hunteronline.com.ec (con tildes en
+            el nombre). Si results llega vacío o sin RUTA, la app muestra "El servidor no
+            devolvió la ruta del acta" (caso cubierto en pruebas; no observado en Desa).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        RUTA: { type: string }
+              example:
+                results:
+                  - { RUTA: 'https://www.hunteronline.com.ec/IMGCOTIZADORWEB/GUIARECEPCION/Acta_Recepción_Vehículo_645107_OS_OS1025141923.pdf' }
+        '401':
+          description: Token ausente, inválido o vencido. La app renueva el token y reintenta una vez.
+components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

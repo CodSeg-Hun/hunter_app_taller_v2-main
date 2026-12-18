@@ -1,0 +1,6 @@
+{
+  "API_BASE_URL": "https://hunterapi.hunter.com.ec:9444/ApiTallerDesa",
+  "API_USUARIO": "<usuarioAPI>",
+  "API_CLAVE": "<passAPI>",
+  "MODO_DEBUG": false
+}

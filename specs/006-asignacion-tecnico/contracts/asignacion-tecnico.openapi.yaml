@@ -1,0 +1,162 @@
+openapi: 3.0.3
+info:
+  title: ApiTaller — Asignación de Técnico (subconjunto)
+  version: v1
+  description: >
+    Contrato de ConsultatecnicoAsignar, ConsultaSupervisor y
+    GuardartecnicoAsignadoSysHunter para la spec 006-asignacion-tecnico.
+    Las dos consultas se verificaron con una prueba real el 27/10/2026
+    (supervisor 1617, OS1025141913). El guardado NO se ha probado (escribe).
+    Fuente: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa/swagger/v1/swagger.json
+servers:
+  - url: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa
+    description: Desarrollo
+security:
+  - Bearer: []
+paths:
+  /ConsultatecnicoAsignar:
+    get:
+      tags: [Asignacion]
+      operationId: consultaTecnicoAsignar
+      summary: Combos de la pantalla según opcion (2, 4, 6, 24).
+      parameters:
+        - name: opcion
+          in: query
+          required: true
+          description: >
+            2 = técnicos para filtrar (+ "TODOS LOS TECNICOS" 0) ·
+            4 = técnicos para asignar (+ "SIN ASIGNAR" 0) ·
+            6 = talleres (+ "TODOS LOS TALLERES" 0) · 24 = convenios
+          schema: { type: string, enum: ['2', '4', '6', '24'] }
+        - { name: usuario, in: query, required: true, description: usuarioId de LoginTaller, schema: { type: string } }
+        - { name: subsidiaria, in: query, required: true, description: Id de la subsidiaria de la sesión, schema: { type: string } }
+      responses:
+        '200':
+          description: Lista código/descripción. La opción por defecto (código 0) llega al final.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ComboResp' }
+              example:
+                respuesta:
+                  - { codigo: '10', descripcion: GUAYAQUIL VERNAZA }
+                  - { codigo: '13', descripcion: GUAYAQUIL VERNAZA (AFUERA) }
+                  - { codigo: '0', descripcion: TODOS LOS TALLERES }
+        '401':
+          description: Token vencido. La app renueva el token y reintenta una vez.
+  /ConsultaSupervisor:
+    get:
+      tags: [Asignacion]
+      operationId: consultaSupervisor
+      summary: O/Trabajo para asignar técnico (una fila por O/Trabajo).
+      description: >
+        Con ordenServicio informado, el servidor ignora fechas y taller.
+        Sin OS ("0") y con taller 0 respondió vacío (pregunta abierta 4).
+        ordenServicio = "OS" sin número provoca error del servidor.
+      parameters:
+        - { name: fechaini, in: query, required: true, description: dd/MM/yyyy, schema: { type: string, example: 01/10/2026 } }
+        - { name: fechafin, in: query, required: true, description: dd/MM/yyyy, schema: { type: string, example: 27/10/2026 } }
+        - { name: ordenServicio, in: query, required: true, description: '"OS" + número, o "0" sin filtro', schema: { type: string, example: OS1025141913 } }
+        - { name: opcion, in: query, required: true, description: 7 = normal · 23 = solo recepcionadas, schema: { type: string, enum: ['7', '23'] } }
+        - { name: taller, in: query, required: true, description: Código del combo Taller (opcion 6), schema: { type: string, example: '10' } }
+        - { name: usuario, in: query, required: true, description: usuarioId de LoginTaller, schema: { type: string } }
+        - { name: subsidiaria, in: query, required: true, description: Id de la subsidiaria de la sesión, schema: { type: string } }
+      responses:
+        '200':
+          description: Filas de O/Trabajo (se agrupan por ordenservicio).
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items: { $ref: '#/components/schemas/FilaSupervisor' }
+        '401':
+          description: Token vencido. La app renueva el token y reintenta una vez.
+  /GuardartecnicoAsignadoSysHunter:
+    post:
+      tags: [Asignacion]
+      operationId: guardarTecnicoAsignado
+      summary: Guarda la asignación de técnico de UNA O/Trabajo (sin probar).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GuardarTecnicoDTO' }
+      responses:
+        '200':
+          description: Declarado como string; contenido por confirmar (pregunta abierta 2).
+          content:
+            application/json:
+              schema: { type: string }
+components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ComboResp:
+      type: object
+      properties:
+        respuesta:
+          type: array
+          items:
+            type: object
+            properties:
+              codigo: { type: string }
+              descripcion: { type: string, description: Puede traer espacios al final }
+    FilaSupervisor:
+      type: object
+      properties:
+        idVehiculo: { type: string }
+        idOrdenServicio: { type: string }
+        estadoOT: { type: string, example: V - VENTAS }
+        ordenservicio: { type: string, example: OS1025141913 }
+        idCliente: { type: string }
+        identificacion: { type: string }
+        cliente: { type: string }
+        idOrdenTrabajo: { type: string, example: '172551' }
+        ordenTrabajo: { type: string, example: OT0000172551 }
+        tipoTrabajo: { type: string, example: 001 - INST. DISPOSITIVO }
+        codigoVehiculo: { type: string }
+        vehiculo: { type: string, description: 'Texto ya armado: PLC.: MOT.: CHA.: MAR.: TIP.: MOD.: COL.' }
+        idTurno: { type: string }
+        turno: { type: string, example: MAM }
+        horaTurno: { type: string, example: '16:30' }
+        fecha: { type: string, example: 19 OCTUBRE 2026 }
+        idTaller: { type: string, example: '10' }
+        Taller: { type: string, example: GUAYAQUIL VERNAZA }
+        ciudad: { type: string }
+        producto: { type: string }
+        idtecnico: { type: string, description: '"0" = sin asignar' }
+        tecnico: { type: string, example: SIN ASIGNAR }
+        grupo: { type: string }
+        fueraCiudad: { type: string, enum: [S, N] }
+        fueraTaller: { type: string, enum: [S, N] }
+        consideracion: { type: string }
+        comentario: { type: string }
+        motivo: { type: string }
+        concesionario: { type: string }
+        familia: { type: string, example: HU }
+    GuardarTecnicoDTO:
+      type: object
+      description: Todos string. Correspondencia con FilaSupervisor en spec.md (propuesta).
+      properties:
+        opcion: { type: string }
+        usuario: { type: string }
+        orderServicio: { type: string }
+        orderTrabajo: { type: string }
+        vehiculo: { type: string }
+        cliente: { type: string }
+        grupo: { type: string }
+        taller: { type: string }
+        atencionturno: { type: string }
+        tecnico: { type: string }
+        tallerFuera: { type: string }
+        tallerCiudad: { type: string }
+        ordenServicioNetsuite: { type: string }
+        ordenTrabajoNetsuite: { type: string }
+        VehiculoNetsuite: { type: string }
+        clienteNetsuite: { type: string }
+        subsidiaria: { type: string }

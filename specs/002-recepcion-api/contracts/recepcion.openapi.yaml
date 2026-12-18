@@ -1,0 +1,174 @@
+openapi: 3.0.3
+info:
+  title: ApiTaller — Recepción (subconjunto)
+  version: v1
+  description: >
+    Contrato de la consulta de recepción para la spec 002-recepcion-api.
+    Parámetros extraídos del Swagger de ApiTaller (Desa); el esquema de la
+    respuesta se tomó de una respuesta real del 19/10/2026 (el Swagger solo
+    declara `type: string`). Requiere el Bearer de POST /Login (ver
+    specs/001-login-https/contracts/auth-login.openapi.yaml).
+    Fuente: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa/swagger/v1/swagger.json
+servers:
+  - url: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa
+    description: Desarrollo
+security:
+  - Bearer: []
+paths:
+  /ConsultaRecepcion:
+    get:
+      tags: [Recepcion]
+      operationId: consultaRecepcion
+      summary: Busca órdenes para recepción por placa, identificación u orden.
+      description: >
+        La app envía solo los criterios que tienen valor. `usuario` y
+        `subsidiaria` salen de la sesión (LoginTaller.usuarioId y la
+        subsidiaria elegida en el login).
+      parameters:
+        - name: usuario
+          in: query
+          required: true
+          description: LoginTaller.respuesta[0].usuarioId
+          schema:
+            type: string
+          example: '1161'
+        - name: identificacion
+          in: query
+          description: Cédula o RUC del cliente.
+          schema:
+            type: string
+        - name: placa
+          in: query
+          schema:
+            type: string
+        - name: orden
+          in: query
+          description: Número de la O/Servicio sin el prefijo "OS".
+          schema:
+            type: string
+          example: '1025141913'
+        - name: subsidiaria
+          in: query
+          required: true
+          description: Id de la subsidiaria (Ecuador 2, Colombia 4, Perú 3, Chile 5).
+          schema:
+            type: string
+          example: '2'
+      responses:
+        '200':
+          description: >
+            Órdenes encontradas. El servidor puede enviar el JSON serializado
+            como string (Content-Type text/plain); la app lo decodifica igual.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsultaRecepcionResponse'
+              example:
+                results:
+                  - idOrdenTrabajo: '100001'
+                    idOrdenServicio: '200001'
+                    ordenservicio: OS1099000001
+                    ordenTrabajo: OT0000100001
+                    estadoOT: V - VENTAS
+                    sucursal: Guayaquil
+                    sucursalid: '5'
+                    idCliente: '300001'
+                    identificacion: '0900000001'
+                    cliente: CLIENTE DE PRUEBA S.A.
+                    direccion: AV. PRINCIPAL 123
+                    correo: cliente@ejemplo.com
+                    telefono: '+593900000001'
+                    idVehiculo: '400001'
+                    vehiculo: 'PLC.:ABC-1234 MOT.:MOT123 CHA.:CHA123 MAR.:KIA TIP.:SEDAN MOD.:RIO COL.'
+                    motor: MOT123
+                    chasis: CHA123
+                    placa: ABC-1234
+                    color: BLANCO
+                    marca: KIA
+                    modelo: RIO
+                    version: '481'
+                    anioVehiculo: '2017'
+                    idTaller: '10'
+                    Taller: GUAYAQUIL VERNAZA
+                    ciudad: Guayaquil
+                    comentarioOS: ABC-1234 CLIENTE PRUEBA
+                    observacion: ''
+                    idtecnico: ''
+                    tecnico: ''
+                    fueraCiudad: false
+                    fueraTaller: false
+                    tipoTrabajo: IHL - VENT HUNTER RASTREO DISPOSITIVO
+                    producto: LOJ - LOJACK
+                    consideracion: ''
+                    codigoVehiculo: '400001'
+                    empresa: CARSEG
+                    empresaid: '001'
+                    lugar: Guayaquil, 19 OCTUBRE 2026
+                    categoria: ''
+                    item: VENT HUNTER RASTREO DISPOSITIVO
+                    fecha: 19 OCTUBRE 2026
+                    auditoria: '[TABLET].[19/10/2026].[16:34:43:642]'
+                    familia: HU
+        '401':
+          description: Token ausente, inválido o vencido. La app renueva el token y reintenta una vez.
+components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ConsultaRecepcionResponse:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/RecepcionDTO'
+    RecepcionDTO:
+      type: object
+      properties:
+        idOrdenTrabajo: { type: string }
+        idOrdenServicio: { type: string }
+        ordenservicio: { type: string, description: 'Código de la O/Servicio, p. ej. OS1025141913' }
+        ordenTrabajo: { type: string }
+        estadoOT: { type: string }
+        sucursal: { type: string }
+        sucursalid: { type: string }
+        idCliente: { type: string }
+        identificacion: { type: string }
+        cliente: { type: string }
+        direccion: { type: string }
+        correo: { type: string }
+        telefono: { type: string }
+        idVehiculo: { type: string }
+        vehiculo: { type: string, description: 'Resumen "PLC.:… MOT.:… CHA.:… MAR.:… TIP.:… MOD.:… COL."' }
+        motor: { type: string }
+        chasis: { type: string }
+        placa: { type: string }
+        color: { type: string }
+        marca: { type: string }
+        modelo: { type: string }
+        version: { type: string }
+        anioVehiculo: { type: string }
+        idTaller: { type: string }
+        Taller: { type: string }
+        ciudad: { type: string }
+        comentarioOS: { type: string }
+        observacion: { type: string }
+        idtecnico: { type: string }
+        tecnico: { type: string }
+        fueraCiudad: { type: boolean }
+        fueraTaller: { type: boolean }
+        tipoTrabajo: { type: string }
+        producto: { type: string }
+        consideracion: { type: string }
+        codigoVehiculo: { type: string }
+        empresa: { type: string }
+        empresaid: { type: string }
+        lugar: { type: string, description: 'Lugar y fecha, p. ej. "Guayaquil, 19 OCTUBRE 2026"' }
+        categoria: { type: string }
+        item: { type: string }
+        fecha: { type: string, description: 'Fecha en texto, p. ej. "19 OCTUBRE 2026"' }
+        auditoria: { type: string }
+        familia: { type: string }

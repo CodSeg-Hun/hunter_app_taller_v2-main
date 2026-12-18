@@ -1,0 +1,288 @@
+openapi: 3.0.3
+info:
+  title: ApiTaller — Control de Calidad y Salida de Vehículos
+  version: v1
+  description: >
+    Contrato de la spec 011-control-calidad-salida. Salida: ConsultaRecepcionGeneral
+    (opción 8 lista, 9 contadores) y GenerarEntregaVehiculo. Calidad: ConsultarDatosControlNetsuite
+    (RESTlet HU_EC_RS_PR_CALIDAD, opciones 1, 2 y 3), ConsultarDatosControl (3S, opciones 1, 2 y 5),
+    ImagentoServerRecepcion (fotos del técnico, origen CDC), GuardarCabecera, ConsultarComando
+    (opción 2) y EjecutarComando. Formas verificadas en Desa el 23–25/11/2026 con OS1025141809
+    (id 3447728, vehículo 1007276) y OS1025141924 (en Control). Todas las llamadas llevan
+    subsidiaria. Ejemplos con datos personales ficticios.
+    Fuente: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa/swagger/v1/swagger.json
+servers:
+  - url: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa
+    description: Desarrollo
+security:
+  - Bearer: []
+paths:
+  /ConsultaRecepcionGeneral:
+    get:
+      tags: [Salida]
+      operationId: consultaRecepcionGeneral
+      summary: 'Salida de Vehículos: lista (opcion=8) o contadores por etapa (opcion=9).'
+      parameters:
+        - { name: opcion, in: query, required: true, schema: { type: string, enum: ['8', '9'] } }
+        - { name: fechaini, in: query, required: true, description: dd/MM/yyyy (Fecha Inicio), schema: { type: string, example: 25/11/2025 } }
+        - { name: fechafin, in: query, required: true, description: 'dd/MM/yyyy (Fecha Final = hoy)', schema: { type: string, example: 25/11/2026 } }
+        - { name: usuario, in: query, required: true, description: usuarioId de LoginTaller, schema: { type: string, example: '1617' } }
+        - { name: subsidiaria, in: query, required: true, schema: { type: string, example: '2' } }
+      responses:
+        '200':
+          description: >
+            Texto JSON. opcion=8: una fila por recepción; la etapa se lee del texto TIPO
+            (RECEPCION, REVISION TECNICA, CONTROL CALIDAD…), no de CODTP. opcion=9: contadores
+            (TIP Salida, Aprobacion, Control, Revision, Recepcion, Total). El backend no los cuadra:
+            la opción 9 cuenta órdenes que la 8 no devuelve. Sin datos, la opción 8 responde
+            {"results":} (JSON inválido): la app lo toma como lista vacía.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results: { type: array, items: { type: object, additionalProperties: true } }
+              examples:
+                opcion8:
+                  value:
+                    results:
+                      - { RECE: '1300001', ORDE: '3400002', ORDENET: '1025141924', ENTR: CLIENTE DE PRUEBA, RECI: CLIENTE DE PRUEBA, VEH: '1046750', CLI: '0900000002', CLIE: 0900000002 - JUAN PRUEBA, VEHI: '', TURID: '46', TALL: GUAYAQUIL VERNAZA (AFUERA), CATE: '', TRAB: '', TIPO: CONTROL CALIDAD, CODTP: '3' }
+                opcion9:
+                  value:
+                    results:
+                      - { CANT: '0', TIP: Salida, ORI: '1' }
+                      - { CANT: '0', TIP: Aprobacion, ORI: '2' }
+                      - { CANT: '1', TIP: Control, ORI: '3' }
+                      - { CANT: '1', TIP: Revision, ORI: '4' }
+                      - { CANT: '5', TIP: Recepcion, ORI: '5' }
+                      - { CANT: '7', TIP: Total, ORI: '6' }
+  /GenerarEntregaVehiculo:
+    get:
+      tags: [Salida]
+      operationId: generarEntregaVehiculo
+      summary: 'Genera el acta de salida (escribe en el servidor). Solo para órdenes en Control.'
+      description: 'Android: GenerarRecepcionActaVehiculo(usuario, cédula, OS, id vehículo, "", "S").'
+      parameters:
+        - { name: cliente, in: query, required: true, description: Cédula del cliente (CLI), schema: { type: string, example: '0900000002' } }
+        - { name: usuario, in: query, required: true, description: usuarioId, schema: { type: string, example: '1617' } }
+        - { name: orden, in: query, required: true, description: 'ORDENET, sin "OS" (corregido el 30/11/2026)', schema: { type: string, example: '1025141924' } }
+        - { name: vehiculo, in: query, required: true, description: Id del vehículo (VEH), schema: { type: string, example: '1046750' } }
+        - { name: firma, in: query, required: true, schema: { type: string, enum: [''] } }
+        - { name: envio, in: query, required: true, schema: { type: string, enum: ['S'] } }
+        - { name: subsidiaria, in: query, required: true, schema: { type: string, example: '2' } }
+      responses:
+        '200':
+          description: 'Texto sin formato documentado (aún no probado: genera el acta real). "mensaje": "Error …" se trata como error.'
+          content:
+            text/plain:
+              schema: { type: string }
+  /ConsultarDatosControlNetsuite:
+    get:
+      tags: [Calidad]
+      operationId: consultarDatosControlNetsuite
+      summary: 'RESTlet de calidad: 1 = O/T chequeada, 2 = parámetros a calificar, 3 = cliente, vehículo y dispositivo.'
+      description: >
+        La app llama primero la opción 3 (con vehiculo vacío) y luego 1 y 2 en paralelo con
+        vehiculo = codigovehiculo. El RESTlet busca la OS por texto (acepta 1025141809 u
+        OS1025141809, no el id interno) y solo devuelve O/T en estado Chequeado, de OS con Clase y
+        Departamento, que no sean LOJ - LOJACK. Opción 2: O/T con orden de fabricación, solo la
+        primera O/T, 10 parámetros fijos con cal "001". Opción 3: producto con PHV = S. La
+        subsidiaria la toma del usuario del token.
+      parameters:
+        - { name: ordenservicio, in: query, required: true, description: Número de OS sin prefijo, schema: { type: string, example: '1025141809' } }
+        - { name: vehiculo, in: query, required: true, description: 'codigovehiculo de la opción 3 (vacío en la propia opción 3; el RESTlet no lo usa)', schema: { type: string, example: '1007276' } }
+        - { name: usuario, in: query, required: true, description: usuarioId, schema: { type: string, example: '1617' } }
+        - { name: opcion, in: query, required: true, schema: { type: string, enum: ['1', '2', '3'] } }
+        - { name: subsidiaria, in: query, required: true, schema: { type: string, example: '2' } }
+      responses:
+        '200':
+          description: 'Texto JSON {"results": [...]}; vacío si la OS no cumple las validaciones del RESTlet.'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results: { type: array, items: { type: object, additionalProperties: true } }
+              examples:
+                opcion1:
+                  value:
+                    results:
+                      - { idordenservicio: '3447728', ordenservicio: '1025141809', fecha: 29 JUNIO 2026, grupoTrabajo: AM, item: '13139', descripcion: VENT AUTOMEKANO BY HUNTER EQUIPO, idusuariochequeo: '2001', usuariochequeo: E-0001 TECNICO DE PRUEBA, usuarioinstalacion: '', idordentrabajo: '172346', ordentrabajo: OT0000172346, estadoOT: C, accion: '001' }
+                opcion2:
+                  value:
+                    results:
+                      - { secuencial: '001', item: '13139', descripcion: VENT AUTOMEKANO BY HUNTER EQUIPO, trabajo: AME, idordentrabajo: '172346', ordentrabajo: OT0000172346, sucursal: '001', par: 001 - ADECUADO TIEMPO DE TRABAJO, cal: '001', grupoTrabajo: AM, estado: C, accion: '001', tpar: TEC }
+                      - { secuencial: '004', item: '13139', descripcion: VENT AUTOMEKANO BY HUNTER EQUIPO, trabajo: AME, idordentrabajo: '172346', ordentrabajo: OT0000172346, sucursal: '001', par: 004 - CORRECTA COLOCACIÓN DE DE PARTES Y PIEZAS, cal: '001', grupoTrabajo: AM, estado: C, accion: '001', tpar: PRO }
+                opcion3:
+                  value:
+                    results:
+                      - { idcliente: '700001', identificacion: '0900000001', cliente: CLIENTE DE PRUEBA, codigovehiculo: '1007276', vehiculo: 'PLC.:ABC-1234 MOT.:MOT123 CHA.:CHA0000001 MAR.:DFSK TIP.:JEEP MOD.:GLORY 560 AC 1.8 5P 4X2 TM COL.:AZUL', producto: AUTOMEKANO BY HUNTER, tipotrabajo: AME, trabajo: AM, idserie: '1175105', serie: '868589060254128', idmodelo: '368', modelo: GV-310 LAU, idmarca: '11', marca: QUECLINK, vid: '868589060254128', ami: N, script: GV310LAU_HM_23121200.gv310lau }
+  /ConsultarDatosControl:
+    get:
+      tags: [Calidad]
+      operationId: consultarDatosControl
+      summary: '3S: 1 = parámetros del vehículo, 2 = combo de calificación, 5 = fotos del técnico.'
+      description: >
+        Android: ConsultarDatosControl(opcion, usuario, id interno de la OS, id vehículo). La app
+        descarta del combo el 000 vacío (solo BUENO y MALO). La forma de la opción 1 cambió el
+        24/11/2026 (codigo "001" → codigo null y secuencial "001") y luego las opciones 1 y 5
+        pasaron a 400 "No se existen datos" con la misma consulta.
+      parameters:
+        - { name: usuario, in: query, required: true, description: usuarioId, schema: { type: string, example: '1617' } }
+        - { name: ordenServicio, in: query, required: true, description: Id interno de la OS (idordenservicio), schema: { type: string, example: '3447728' } }
+        - { name: vehiculo, in: query, required: true, description: codigovehiculo, schema: { type: string, example: '1007276' } }
+        - { name: empresa, in: query, required: true, description: 'empresaid (Android no la pasa; el Swagger la pide)', schema: { type: string, example: '001' } }
+        - { name: opcion, in: query, required: true, schema: { type: string, enum: ['1', '2', '5'] } }
+        - { name: subsidiaria, in: query, required: true, schema: { type: string, example: '2' } }
+      responses:
+        '200':
+          description: '{"respuesta": [...]} (o {} sin datos).'
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  respuesta: { type: array, items: { type: object, additionalProperties: true } }
+              examples:
+                opcion1:
+                  value:
+                    respuesta:
+                      - { codigo: null, descripcion: 001 - ARMADO Y TAPIZADO, calificacion: '000', tipoParametro: VEH, secuencial: '001', imagen: '', origen: '', orden_servicio: '', tecnicoid: '' }
+                      - { codigo: null, descripcion: 008 - ALFOMBRA DE PISO, calificacion: '000', tipoParametro: VEH, secuencial: '008', imagen: '', origen: '', orden_servicio: '', tecnicoid: '' }
+                opcion2:
+                  value:
+                    respuesta:
+                      - { codigo: '000', descripcion: '' }
+                      - { codigo: '001', descripcion: BUENO }
+                      - { codigo: '002', descripcion: MALO }
+                opcion5:
+                  value:
+                    respuesta:
+                      - { codigo: '1', descripcion: null, imagen: '<base64; en Desa llega todo en MAYÚSCULAS y no se puede abrir>', origen: CDC, orden_servicio: '3447728', tecnicoid: '1617' }
+        '400':
+          description: Sin datos.
+          content:
+            application/json:
+              example: { statusCode: 400, isSuccess: false, messages: ['Error, No se existen datos, Verificar'], result: null }
+  /ImagentoServerRecepcion:
+    post:
+      tags: [Calidad]
+      operationId: fotoTecnicoCalidad
+      summary: 'Foto de soporte del técnico (origen CDC), una llamada por foto. Escribe en el servidor.'
+      description: 'Android: setImagenRecepcion(orden, usuario, imagen, "CDC", secuencial, orden). orden = ordenservicio = id interno de la OS.'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/FotoCalidad' }
+            example: { orden: '3447728', ordenservicio: '3447728', usuario: '1617', archivobit: '<base64 del JPEG>', origen: CDC, secuencial: '1', subsidiaria: '2', comentario: Foto de prueba }
+      responses:
+        '200':
+          description: 'Texto JSON; solo cODIGO "1" cuenta como foto guardada.'
+          content:
+            text/plain:
+              example: '[{"cODIGO":"1","mENSAJE":"Imagen guardada en el servidor","rUTA":"","sTRIMAGEN":""}]'
+  /GuardarCabecera:
+    post:
+      tags: [Calidad]
+      operationId: guardarCabecera
+      summary: 'Aprobar del supervisor (escribe en el servidor).'
+      description: >
+        Android: setGuardarCabecera(id interno OS, usuario, id vehículo, sucursal, ListadoVehiculo,
+        ListadoCalificar). Los listados llevan solo lo calificado MALO (002). Respondió 500 con
+        cuerpo vacío el 23/11/2026 (listados vacíos); falta probar con datos completos.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GuardarServicioDTO' }
+            example: { orden: '3447728', usuario: '1617', vehiculo: '1007276', sucursal: '001', listadovehiculo: '008', listadocalificar: '003-13139,009-13139', subsidiaria: '2', opcion: '', vid: '', idproducto: '', idcomando: '', idtipo: '', datami: '', origen: '' }
+      responses:
+        '200':
+          description: 'Texto sin formato documentado. "mensaje": "Error …" se trata como error.'
+          content:
+            text/plain:
+              schema: { type: string }
+  /ConsultarComando:
+    get:
+      tags: [Calidad]
+      operationId: consultarComando
+      summary: 'Comandos del dispositivo (Entrega). opcion=2; con 1 responde 500.'
+      description: 'Android: ConsultarDispositivoComando(opcion, usuario, vehículo, trabajo, idmarca, idmodelo, datAmi "", orden, "M"), con los datos de ConsultarDatosControlNetsuite opción 3.'
+      parameters:
+        - { name: opcion, in: query, required: true, schema: { type: string, enum: ['2'] } }
+        - { name: usuario, in: query, required: true, schema: { type: string, example: '1617' } }
+        - { name: vehiculo, in: query, required: true, description: codigovehiculo, schema: { type: string, example: '1007276' } }
+        - { name: producto, in: query, required: true, description: trabajo (opción 3), schema: { type: string, example: AM } }
+        - { name: marca, in: query, required: true, description: idmarca (opción 3), schema: { type: string, example: '11' } }
+        - { name: modelo, in: query, required: true, description: idmodelo (opción 3), schema: { type: string, example: '368' } }
+        - { name: datami, in: query, required: true, schema: { type: string, enum: [''] } }
+        - { name: orden, in: query, required: true, description: Id interno de la OS, schema: { type: string, example: '3447728' } }
+        - { name: origen, in: query, required: true, schema: { type: string, enum: ['M'] } }
+        - { name: subsidiaria, in: query, required: true, schema: { type: string, example: '2' } }
+      responses:
+        '200':
+          description: Texto JSON con claves en mayúsculas.
+          content:
+            application/json:
+              example:
+                results:
+                  - { INDICE: '0', MENSAJE: '', VID: '868589060254128', CODIGOPRODUCTO: AM, CODIGOTIPODISPOSITIVO: '322', CODIGOCOMANDO: '2', NOMBRECOMANDO: BLOQUEAR ENCENDIDO, ID: COMANDOS1, ROWORDER: '0' }
+                  - { INDICE: '1', MENSAJE: '', VID: '868589060254128', CODIGOPRODUCTO: AM, CODIGOTIPODISPOSITIVO: '322', CODIGOCOMANDO: '3', NOMBRECOMANDO: DESBLOQUEAR ENCENDIDO, ID: COMANDOS2, ROWORDER: '1' }
+                  - { INDICE: '2', MENSAJE: '', VID: '868589060254128', CODIGOPRODUCTO: AM, CODIGOTIPODISPOSITIVO: '322', CODIGOCOMANDO: '4', NOMBRECOMANDO: ABRIR SEGUROS, ID: COMANDOS3, ROWORDER: '2' }
+  /EjecutarComando:
+    post:
+      tags: [Calidad]
+      operationId: ejecutarComando
+      summary: 'Ejecuta un comando en la unidad real (escribe y actúa sobre el vehículo).'
+      description: 'Android: EjecutandoComando("3", usuario, vid, producto, comando, tipo, datAmi "", id de orden, "M").'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GuardarServicioDTO' }
+            example: { orden: '3447728', usuario: '1617', vehiculo: '', sucursal: '', listadovehiculo: '', listadocalificar: '', subsidiaria: '2', opcion: '3', vid: '868589060254128', idproducto: AM, idcomando: '2', idtipo: '322', datami: '', origen: M }
+      responses:
+        '200':
+          description: 'La app muestra `result`; isSuccess false es error. Ejemplo de la traza de Android (aún sin traza de la app).'
+          content:
+            application/json:
+              example: { statusCode: 200, isSuccess: true, messages: Grabado con exito, index: '0', pages: '0', result: 1Comando enviado con éxito a la unidad.Unidad Bloqueada. }
+components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+      description: Token de POST /Login (credenciales de servicio).
+  schemas:
+    FotoCalidad:
+      type: object
+      description: Campos que envía la app (subconjunto de GuardarTrabajoDTO del Swagger).
+      required: [orden, ordenservicio, usuario, archivobit, origen, secuencial, subsidiaria]
+      properties:
+        orden: { type: string, description: Id interno de la OS }
+        ordenservicio: { type: string, description: Id interno de la OS }
+        usuario: { type: string }
+        archivobit: { type: string, description: Imagen JPEG en base64 }
+        origen: { type: string, enum: [CDC] }
+        secuencial: { type: string, description: '1…N, una por foto' }
+        subsidiaria: { type: string }
+        comentario: { type: string, description: Opcional }
+    GuardarServicioDTO:
+      type: object
+      description: DTO del Swagger que comparten GuardarCabecera y EjecutarComando; lo que no aplica va vacío.
+      properties:
+        orden: { type: string }
+        usuario: { type: string }
+        vehiculo: { type: string }
+        sucursal: { type: string }
+        listadovehiculo: { type: string, description: 'secuencial de los parámetros del vehículo en 002, separados por coma' }
+        listadocalificar: { type: string, description: 'secuencial-item de los parámetros en 002, separados por coma' }
+        subsidiaria: { type: string }
+        opcion: { type: string }
+        vid: { type: string }
+        idproducto: { type: string }
+        idcomando: { type: string }
+        idtipo: { type: string }
+        datami: { type: string }
+        origen: { type: string }

@@ -1,0 +1,94 @@
+openapi: 3.0.3
+info:
+  title: ApiTaller — Accesorios de recepción (subconjunto)
+  version: v1
+  description: >
+    Contrato de la consulta de accesorios para la spec 003-recepcion-accesorios.
+    Parámetros extraídos del Swagger de ApiTaller (Desa); el esquema de la
+    respuesta se tomó de una respuesta real del 20/10/2026 (el Swagger solo
+    declara `type: string`). Requiere el Bearer de POST /Login.
+    Fuente: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa/swagger/v1/swagger.json
+servers:
+  - url: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa
+    description: Desarrollo
+security:
+  - Bearer: []
+paths:
+  /ConsultaAccesorio:
+    get:
+      tags: [Recepcion]
+      operationId: consultaAccesorio
+      summary: Catálogo de accesorios para registrar en la recepción de una orden.
+      parameters:
+        - name: usuario
+          in: query
+          required: true
+          description: LoginTaller.respuesta[0].usuarioId
+          schema: { type: string }
+          example: '1161'
+        - name: orden
+          in: query
+          required: true
+          description: Número de la O/Servicio sin el prefijo "OS".
+          schema: { type: string }
+          example: '1025141913'
+        - name: opcion
+          in: query
+          required: true
+          description: Fijo en 20 para la recepción (significado por confirmar, pregunta 1).
+          schema: { type: string }
+          example: '20'
+        - name: subsidiaria
+          in: query
+          required: true
+          schema: { type: string }
+          example: '2'
+        - name: identificacion
+          in: query
+          description: Aceptado por el API; la app no lo envía.
+          schema: { type: string }
+        - name: placa
+          in: query
+          description: Aceptado por el API; la app no lo envía.
+          schema: { type: string }
+        - name: taller
+          in: query
+          description: Aceptado por el API; la app no lo envía.
+          schema: { type: string }
+      responses:
+        '200':
+          description: >
+            Cada fila trae DOS accesorios: A1/A2 (código y descripción) y A3/A4
+            (código y descripción). La app muestra solo las descripciones.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsultaAccesorioResponse'
+              example:
+                results:
+                  - { A1: A1, A2: RADIO, A3: A2, A4: MANUAL CARRO }
+                  - { A1: A11, A2: ENCEDEDOR, A3: A12, A4: CHICOTES }
+                  - { A1: A3, A2: PARLANTES, A3: A4, A4: MANUAL RADIO }
+        '401':
+          description: Token ausente, inválido o vencido. La app renueva el token y reintenta una vez.
+components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ConsultaAccesorioResponse:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/FilaAccesorios'
+    FilaAccesorios:
+      type: object
+      properties:
+        A1: { type: string, description: Código del 1.er accesorio }
+        A2: { type: string, description: Descripción del 1.er accesorio }
+        A3: { type: string, description: Código del 2.º accesorio }
+        A4: { type: string, description: Descripción del 2.º accesorio }

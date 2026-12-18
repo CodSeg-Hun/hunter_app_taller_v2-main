@@ -1,0 +1,5 @@
+{
+  "usuario": "<usuario del taller para la prueba automática>",
+  "clave": "<clave del usuario del taller>",
+  "orden": "<número de una O/Servicio de Desa, sin el prefijo OS (spec 002)>"
+}

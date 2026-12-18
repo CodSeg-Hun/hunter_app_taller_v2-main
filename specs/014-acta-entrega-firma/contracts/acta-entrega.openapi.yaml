@@ -1,0 +1,98 @@
+openapi: 3.0.3
+info:
+  title: ApiTaller — Acta de entrega con la firma del cliente
+  version: v1
+  description: >
+    Contrato de la spec 014-acta-entrega-firma. RutaDocumentoFirma con tipo REVEH (acta de
+    entrega) o RECEP (acta de recepción), GenerarEntregaVehiculo con envio N y GenerarDocumentoPdf
+    con la firma del cliente. Datos de ejemplo de Desa (OS1025141933, OS1025281303).
+servers:
+  - url: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa
+    description: Desarrollo
+security:
+  - Bearer: []
+paths:
+  /RutaDocumentoFirma:
+    get:
+      tags: [Salida, Chequeo]
+      operationId: rutaDocumentoFirma
+      summary: 'URL del acta en PDF: REVEH (entrega, Salida) o RECEP (recepción, Chequeo).'
+      parameters:
+        - { name: vehiculo, in: query, required: true, description: Código del vehículo (VEH), schema: { type: string, example: '1046750' } }
+        - { name: orden, in: query, required: true, description: 'Igual que la recibió quien generó el PDF (el nombre es OS_ + orden). RECEP: con "OS" (GenerarDocumentoPdf → …_OS_OS1025141935.pdf). REVEH: sin "OS" (GenerarEntregaVehiculo → …_OS_1025141936.pdf)', schema: { type: string, example: 'OS1025141935' } }
+        - { name: tipo, in: query, required: true, schema: { type: string, enum: [REVEH, RECEP] } }
+        - { name: subsidiaria, in: query, required: true, schema: { type: string, example: '2' } }
+      responses:
+        '200':
+          description: 'results[0].RUTA = URL del PDF (con tildes; la app la codifica).'
+          content:
+            application/json:
+              example:
+                results:
+                  - { RUTA: 'https://www.hunteronline.com.ec/IMGCOTIZADORWEB/GUIARECEPCION/Acta_Recepción_Vehículo_645107_OS_OS1025141935.pdf' }
+  /GenerarEntregaVehiculo:
+    get:
+      tags: [Salida]
+      operationId: generarEntregaVehiculo
+      summary: 'Genera la salida (escribe en el servidor); el acta con la firma va después en GenerarDocumentoPdf.'
+      parameters:
+        - { name: cliente, in: query, required: true, description: Cédula del cliente (CLI), schema: { type: string, example: '0918582289' } }
+        - { name: usuario, in: query, required: true, description: usuarioId, schema: { type: string, example: '1617' } }
+        - { name: orden, in: query, required: true, description: 'ORDENET, sin "OS"', schema: { type: string, example: '1025141933' } }
+        - { name: vehiculo, in: query, required: true, description: Código del vehículo (VEH), schema: { type: string, example: '1046750' } }
+        - { name: firma, in: query, required: true, description: 'Va vacía: la firma va en GenerarDocumentoPdf', schema: { type: string, example: '' } }
+        - { name: envio, in: query, required: true, description: 'N: el acta la genera GenerarDocumentoPdf', schema: { type: string, enum: ['N'] } }
+        - { name: subsidiaria, in: query, required: true, schema: { type: string, example: '2' } }
+      responses:
+        '200':
+          description: 'Texto; "mensaje": "Error …" se trata como error.'
+          content:
+            text/plain:
+              schema: { type: string }
+  /GenerarDocumentoPdf:
+    post:
+      tags: [Recepcion, Salida]
+      operationId: generarDocumentoPdf
+      summary: 'Acta en PDF con la firma del cliente: RECEP (ya registrada la recepción) o REVEH (tras GenerarEntregaVehiculo).'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GenerarPDF_DTO' }
+            example:
+              usuario: '3179'
+              cliente: '1759551516'
+              orden: OS1025281303
+              vehiculo: '1317691'
+              sucursal: '0'
+              firma: '<PNG base64>'
+              ordenNetsuite: '6890001'
+              vehiculoNetsuite: '1317691'
+              subsidiaria: '21'
+              tipo: RECEP
+      responses:
+        '200':
+          description: 'Texto; "mensaje": "Error …" se trata como error.'
+          content:
+            text/plain:
+              schema: { type: string }
+components:
+  schemas:
+    GenerarPDF_DTO:
+      type: object
+      additionalProperties: false
+      properties:
+        tipo: { type: string, enum: [RECEP, REVEH] }
+        usuario: { type: string, description: usuarioId de la sesión }
+        cliente: { type: string, description: Cédula o RUC del cliente }
+        orden: { type: string, description: 'OS con "OS" (OS1025281303)' }
+        vehiculo: { type: string, description: Id del vehículo }
+        sucursal: { type: string, description: 'Sucursal de la OS; "0" si no se conoce (Salida)' }
+        firma: { type: string, description: 'Firma del cliente en PNG base64; vacía si no firmó' }
+        ordenNetsuite: { type: string, description: 'Id interno de la OS (idOrdenServicio / ORDE)' }
+        vehiculoNetsuite: { type: string, description: Id del vehículo }
+        subsidiaria: { type: string }
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer

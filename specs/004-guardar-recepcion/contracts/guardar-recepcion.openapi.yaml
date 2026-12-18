@@ -1,0 +1,103 @@
+openapi: 3.0.3
+info:
+  title: ApiTaller — Guardar recepción (subconjunto)
+  version: v1
+  description: >
+    Contrato de POST /GuardaRecepcionNuevo para la spec 004-guardar-recepcion,
+    extraído del Swagger de ApiTaller (Desa). El significado de cada campo es
+    el mapeo PROPUESTO de spec.md (por confirmar). La respuesta solo está
+    declarada como string en el Swagger (pregunta abierta 3).
+    Fuente: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa/swagger/v1/swagger.json
+servers:
+  - url: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa
+    description: Desarrollo
+security:
+  - Bearer: []
+paths:
+  /GuardaRecepcionNuevo:
+    post:
+      tags: [Recepcion]
+      operationId: guardaRecepcionNuevo
+      summary: Registra la recepción de un vehículo.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuardarRecepcionDTO'
+      responses:
+        '200':
+          description: Recepción registrada (formato del cuerpo por confirmar).
+          content:
+            text/plain:
+              schema: { type: string }
+            application/json:
+              schema: { type: string }
+        '401':
+          description: Token ausente, inválido o vencido. La app renueva el token y reintenta una vez.
+components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    GuardarRecepcionDTO:
+      type: object
+      additionalProperties: false
+      properties:
+        usuario: { type: string, nullable: true }
+        cliente: { type: string, nullable: true }
+        orden: { type: string, nullable: true }
+        vehiculo: { type: string, nullable: true }
+        email:
+          type: string
+          nullable: true
+          description: Email del formulario; con MODO_DEBUG, daristega@carsegsa.com.
+        control: { type: string, nullable: true }
+        accesorios: { type: string, nullable: true }
+        odometro: { type: string, nullable: true }
+        combustible: { type: string, nullable: true }
+        llave: { type: string, nullable: true }
+        hora: { type: string, nullable: true }
+        recepcion: { type: string, nullable: true }
+        novedad: { type: string, nullable: true }
+        empresa: { type: string, nullable: true }
+        sucursal: { type: string, nullable: true }
+        fecha: { type: string, nullable: true }
+        novedadA: { type: string, nullable: true }
+        novedadB: { type: string, nullable: true }
+        novedadC: { type: string, nullable: true }
+        novedadD: { type: string, nullable: true }
+        recibe: { type: string, nullable: true }
+        entrega: { type: string, nullable: true }
+        novedadE: { type: string, nullable: true }
+        novedadF: { type: string, nullable: true }
+        novedadG: { type: string, nullable: true }
+        novedadH: { type: string, nullable: true }
+        novedadI: { type: string, nullable: true }
+        novedadJ: { type: string, nullable: true }
+        vehiculoNet: { type: string, nullable: true }
+        ordenNet: { type: string, nullable: true }
+        clienteNet: { type: string, nullable: true }
+        subsidiaria: { type: string, nullable: true }
+        ordenServicio: { type: string, nullable: true }
+        idordenservicio: { type: string, nullable: true }
+        customer: { type: string, nullable: true }
+        correo:
+          type: string
+          nullable: true
+          description: Email del formulario; con MODO_DEBUG, daristega@carsegsa.com.
+        comentario: { type: string, nullable: true }
+        entregaa: { type: string, nullable: true }
+        recibea: { type: string, nullable: true }
+        opcion: { type: string, nullable: true }
+        taller: { type: string, nullable: true }
+        latitud: { type: string, nullable: true }
+        longitud: { type: string, nullable: true }
+        tecnico:
+          type: string
+          nullable: true
+          description: >
+            Usuario con el que se ingresó a la app, en mayúsculas (ej. HALAY).
+            Pedido del taller; no estaba en el Swagger del 23/11/2026.

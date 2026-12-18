@@ -1,0 +1,88 @@
+openapi: 3.0.3
+info:
+  title: ApiTaller — Chequeo (Chequeos y Novedad), solo consultas
+  version: v1
+  description: >
+    Contrato de ConsultaData, ConsultatecnicoAsignar (opción 2) y
+    ConsultasGeneralesNetsuite (opcionWs 6) para la spec 007-chequeo-consultas.
+    La pestaña Novedad usa además ConsultaSupervisor (opción 7) y
+    ConsultatecnicoAsignar (opción 6): ver la spec 006.
+    Verificado en Desa el 27/10/2026 con OS1025141883 (técnico 2620): la fila de
+    ConsultaData tiene la forma de ConsultaSupervisor más estadoOS, recepcionado y
+    estado. tecnico=0 devolvió vacío (pregunta abierta 8).
+    Fuente: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa/swagger/v1/swagger.json
+servers:
+  - url: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa
+    description: Desarrollo
+security:
+  - Bearer: []
+paths:
+  /ConsultaData:
+    get:
+      tags: [Chequeo]
+      operationId: consultaData
+      summary: O/Trabajo asignadas a un técnico para chequear (una fila por O/Trabajo).
+      parameters:
+        - { name: fechaini, in: query, required: true, description: dd/MM/yyyy, schema: { type: string, example: 01/10/2026 } }
+        - { name: fechafin, in: query, required: true, description: dd/MM/yyyy, schema: { type: string, example: 27/10/2026 } }
+        - { name: tecnico, in: query, required: true, description: 'Código del técnico (combo opción 2; UsuarioNet del login). "0" devolvió vacío (pregunta 8)', schema: { type: string, example: '2650' } }
+        - { name: ordenServicio, in: query, required: true, description: 'Número de OS con dígitos (como Android; también acepta "OS"+número) o "0" sin filtro', schema: { type: string, example: '1025141913' } }
+        - { name: usuario, in: query, required: true, description: usuarioId de LoginTaller, schema: { type: string } }
+        - { name: subsidiaria, in: query, required: true, description: 'Id de la subsidiaria (solo Desa; producción no lo recibe)', schema: { type: string } }
+      responses:
+        '200':
+          description: Filas con la forma de ConsultaSupervisor más estadoOS, recepcionado (bool) y estado.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results: { type: array, items: { type: object, additionalProperties: true } }
+              example:
+                results:
+                  - { idOrdenServicio: '3454477', ordenservicio: OS1025141883, estadoOS: Facturación pendiente/parcialmente ejecutada, ordenTrabajo: OT0000172421, estadoOT: O - PROCESANDO, tipoTrabajo: 001 - INST. DISPOSITIVO, idtecnico: '2620', tecnico: E-59 FRANKLIN ISMAEL JARAMILLO CAICEDO, recepcionado: false }
+        '401':
+          description: Token vencido. La app renueva el token y reintenta una vez.
+  /ConsultatecnicoAsignar:
+    get:
+      tags: [Chequeo]
+      operationId: consultaTecnicoFiltro
+      summary: 'Combo Técnico del filtro (opcion=2). Solo lo llama el supervisor.'
+      parameters:
+        - { name: opcion, in: query, required: true, schema: { type: string, enum: ['2'] } }
+        - { name: usuario, in: query, required: true, description: usuarioId de LoginTaller, schema: { type: string } }
+        - { name: subsidiaria, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: 'Técnicos del supervisor; "TODOS LOS TECNICOS" (0) llega al final.'
+          content:
+            application/json:
+              example:
+                respuesta:
+                  - { codigo: '2558', descripcion: 'ANGIE VELEZ ' }
+                  - { codigo: '2650', descripcion: NAVARRETE ANCHUNDIA PABLO ANDR }
+                  - { codigo: '0', descripcion: TODOS LOS TECNICOS }
+  /ConsultasGeneralesNetsuite:
+    get:
+      tags: [Chequeo]
+      operationId: consultasGeneralesNetsuite
+      summary: Catálogo de Novedades (incidencias) de la pestaña Novedad.
+      description: >
+        En producción los parámetros son otros (ordenservicio, vehiculo,
+        usuario, opcion): confirmar antes de salir a producción.
+      parameters:
+        - { name: opcionWs, in: query, required: true, schema: { type: string, enum: ['6'] } }
+        - { name: subsidiaria, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: '19 ítems; hay descripciones repetidas con códigos distintos.'
+          content:
+            application/json:
+              example:
+                results:
+                  - { codigo: '0', descripcion: Ninguna }
+                  - { codigo: '13', descripcion: No alcanzo el tiempo }
+                  - { codigo: '1', descripcion: Ninguna }
+components:
+  securitySchemes:
+    Bearer: { type: http, scheme: bearer }

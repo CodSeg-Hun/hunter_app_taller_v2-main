@@ -1,0 +1,24 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Hunter (demo, sin backend)",
+      "request": "launch",
+      "type": "dart"
+    },
+    {
+      "name": "Hunter (ApiTaller Desa)",
+      "request": "launch",
+      "type": "dart",
+      "args": ["--dart-define-from-file=config/desa.json"]
+    },
+    {
+      "name": "Hunter (Chrome release, ApiTaller Desa)",
+      "request": "launch",
+      "type": "dart",
+      "deviceId": "chrome",
+      "flutterMode": "release",
+      "args": ["--dart-define-from-file=config/desa.json"]
+    }
+  ]
+}

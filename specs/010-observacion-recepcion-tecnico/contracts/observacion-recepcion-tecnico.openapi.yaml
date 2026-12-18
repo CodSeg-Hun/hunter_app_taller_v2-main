@@ -1,0 +1,113 @@
+openapi: 3.0.3
+info:
+  title: ApiTaller — Observación del técnico en la recepción (RecepcionDocumentoTecnico)
+  version: v1
+  description: >
+    Contrato de POST /RecepcionDocumentoTecnico para la spec
+    010-observacion-recepcion-tecnico. El Swagger de ApiTaller (Desa, tag Recepcion)
+    declara el cuerpo como GuardarRecepcionDTO (43 propiedades string nullable: las 41
+    del contrato de la spec 004 más latitud y longitud) y la respuesta como string.
+    La app solo envía 10 campos: los de Android ConsultarRecepcionTecnico más vehiculo
+    y orden (ChequeoFormMapper.recepcionTecnico en lib/repositories/chequeo_form_mapper.dart;
+    prueba en test/chequeo_form_test.dart).
+    Verificado en Desa el 06/11/2026 en el A56: OT0000172581 con comentario
+    "prueba desde app test" respondió HTTP 200 con RESULTADO "Generada".
+    Fuente: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa/swagger/v1/swagger.json
+servers:
+  - url: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa
+    description: Desarrollo
+security:
+  - Bearer: []
+paths:
+  /RecepcionDocumentoTecnico:
+    post:
+      tags: [Recepcion]
+      operationId: recepcionDocumentoTecnico
+      summary: Graba la observación del técnico sobre la recepción (opción 7). Escribe en el servidor.
+      description: >
+        ESCRIBE EN EL SERVIDOR. Se llama desde Grabar en la pantalla Recepción de Taller
+        (spec 009). La app muestra antes el JSON ("JSON a enviar"), solo envía con Enviar,
+        bloquea Atrás mientras envía (timeout 45 s) y muestra la respuesta; solo si fue
+        200 ofrece Continuar al chequeo.
+        Rarezas conocidas: con los 41 campos del DTO (34 vacíos) respondía HTTP 500 sin
+        cuerpo en 0,1–0,3 s (7 intentos, 05 y 06/11/2026); con solo estos 10 campos
+        responde 200. Con/Sin Novedad no se envía en ningún campo (Android no lo pasa;
+        pregunta abierta 2). La app no revisa RESULTADO ni MENSAJE: cualquier 200 se da
+        por grabado.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecepcionDocumentoTecnicoCuerpo'
+            example:
+              usuario: '2620'
+              clienteNet: '921786'
+              ordenNet: '3465226'
+              opcion: '7'
+              cliente: '0900000001'
+              taller: '10'
+              comentario: prueba desde app test
+              subsidiaria: '2'
+              vehiculo: '1046750'
+              orden: OS1025141924
+      responses:
+        '200':
+          description: Observación grabada. El Swagger lo declara string; en Desa llega este JSON.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  results:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        RESULTADO: { type: string }
+                        MENSAJE: { type: string }
+              example:
+                results:
+                  - { RESULTADO: Generada, MENSAJE: Actualizado }
+        '401':
+          description: Token ausente, inválido o vencido. La app renueva el token y reintenta una vez.
+        '500':
+          description: >
+            Visto cuando se enviaba el GuardarRecepcionDTO completo (41 campos, 34 vacíos):
+            sin cuerpo, en 0,1–0,3 s. No se ha visto con el cuerpo de 10 campos.
+components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    RecepcionDocumentoTecnicoCuerpo:
+      description: >
+        Subconjunto de GuardarRecepcionDTO que envía la app (todos string). Los demás
+        campos del DTO no se envían (antes iban como texto vacío y el servidor respondía 500).
+      type: object
+      additionalProperties: false
+      required: [usuario, clienteNet, ordenNet, opcion, cliente, taller, comentario, subsidiaria, vehiculo, orden]
+      properties:
+        usuario:
+          type: string
+          description: >
+            Código de Netsuite del técnico de la O/T (idtecnico de ConsultaData; si no tiene,
+            UsuarioNet del login). Sin confirmar: la spec 010 y el 200 del 06/11/2026 usaron
+            usuarioId (1617); el 09/11/2026 se cambió al código de Netsuite porque Netsuite
+            rechazó el usuarioId en Grabatrabajos, y con este valor no hay un 200 registrado.
+        clienteNet: { type: string, description: idCliente de la fila de ConsultaData (id de Netsuite) }
+        ordenNet: { type: string, description: idOrdenServicio de la fila de ConsultaData (id de Netsuite) }
+        opcion: { type: string, enum: ['7'], description: Fijo "7" (Android) }
+        cliente: { type: string, description: Cédula o RUC del cliente (identificacion de ConsultaData) }
+        taller: { type: string, description: idTaller de la fila de ConsultaData }
+        comentario:
+          type: string
+          description: >
+            Texto del campo Recepción, sin espacios al inicio ni al final. La spec 010 (FR-002)
+            lo exige siempre; el código actual solo lo exige con Con Novedad, así que con Sin
+            Novedad puede ir vacío (sin verificar en el servidor).
+        subsidiaria: { type: string, description: Id de la subsidiaria de la sesión }
+        vehiculo: { type: string, description: idVehiculo de la fila de ConsultaData (confirmado por el usuario) }
+        orden: { type: string, description: OS con prefijo "OS" de la fila de ConsultaData (confirmado por el usuario) }

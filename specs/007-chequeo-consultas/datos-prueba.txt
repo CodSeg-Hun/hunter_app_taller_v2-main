@@ -1,0 +1,176 @@
+==========================================================================
+ DATOS DE PRUEBA - HUNTER TALLER (ApiTaller DESA)
+ Verificados el 27/10/2026 (busqueda dia a dia del 01/01 al 27/10/2026)
+ Marca [x] cada caso que pase. Detalle en: casos-prueba.md
+==========================================================================
+
+ANTES DE EMPEZAR
+----------------
+ 1. Abrir en Chrome: http://127.0.0.1:8080
+ 2. Entrar con el usuario SUPERVISOR - subsidiaria ECUADOR
+ 3. Pulsar F12 > pestana Red (Network) > filtrar: Consulta
+ 4. En cada caso revisar:
+      - Pantalla: el resultado esperado
+      - Red: clic en la llamada > Payload (parametros) y Response (respuesta)
+
+ Nota: "Fecha Inicio" tambien fija la "Fecha Final" al mismo dia.
+ Nota: la OS se escribe solo con numeros (1025141913) y Enter.
+
+
+==========================================================================
+ 1. RECEPCION  (ConsultaRecepcion)
+==========================================================================
+[ ] R1  Buscar OS 1025141913
+        Esperado: APARECE (unica OS sin recepcion en Desa)
+        !! NO GUARDAR la recepcion de esta OS !!
+
+[ ] R2  Buscar OS 1025141883
+        Esperado: NO aparece (ya tiene recepcion)
+
+[ ] R3  Buscar OS 1099999999
+        Esperado: NO aparece (no existe)
+
+
+==========================================================================
+ 2. ASIGNACION  (ConsultaSupervisor + ConsultatecnicoAsignar 4 y 6)
+==========================================================================
+[ ] A0  Abrir la pantalla
+        Esperado: combo Taller con 7 opciones y el taller del login
+        Red: ConsultatecnicoAsignar opcion=6 y opcion=4
+
+[ ] A1  OS 1025141913
+        Esperado: 1 O/T  OT0000172551  SIN ASIGNAR
+
+[ ] A2  OS 1025141883
+        Esperado: 2 O/T  OT0000172421 = FRANKLIN JARAMILLO
+                         OT0000172422 = SIN ASIGNAR
+
+[ ] A3  OS 1025141803
+        Esperado: 1 tarjeta con 4 O/T  -> probar boton "Todas"
+        (confirmacion original; el aviso dice "solo en pantalla: aun no se guarda")
+
+[ ] A4  Fecha 19/10/2026 + Taller GUAYAQUIL VERNAZA
+        Esperado: OS1025141913
+        Red: ordenServicio=0, opcion=7, taller=10
+
+[ ] A5  Fecha 04/06/2026 + Taller GUAYAQUIL EXPRESS
+        Esperado: 2 OS / 5 O/T
+                  OS1025141782 (OT0000172322 = MAXIMO ORTIZ)
+                  OS1025141783 (OT0000172323 = ALEX RIOS, otras 3 SIN ASIGNAR)
+
+[ ] A6  Fecha 02/10/2026 + Taller QUITO
+        Esperado: OS1025141908 y OS1025141909
+
+[ ] A7  Fecha 28/07/2026 + Taller 13 (CONCESIONARIOS FUERA)
+        Esperado: OS1025141827
+
+[ ] A8  Fecha 19/10/2026 + GUAYAQUIL VERNAZA + marcar "O/S Recepcionada"
+        Esperado: la OS1025141913 DESAPARECE (no tiene recepcion)
+        Red: opcion=23 -> 0 filas
+
+[ ] A9  Fecha 03/09/2026 + GUAYAQUIL VERNAZA + marcar "O/S Recepcionada"
+        Esperado: SIGUEN OS1025141883 (2 O/T) y OS1025141884
+        Red: opcion=23 -> 3 filas
+
+[ ] A10 Taller TODOS LOS TALLERES, sin OS
+        Esperado: "No hay O/Trabajo..."  (pregunta abierta para backend)
+
+[ ] A11 Fecha 27/10/2026, cualquier taller
+        Esperado: "No hay O/Trabajo..."
+
+
+==========================================================================
+ 3. CHEQUEO > CHEQUEOS  (ConsultaData + ConsultatecnicoAsignar 2)
+==========================================================================
+[ ] C0  Abrir la pestana
+        Esperado: combo Tecnico con TODOS LOS TECNICOS primero;
+                  empieza en tu usuario (NAVARRETE)
+        Red: ConsultatecnicoAsignar opcion=2 ; ConsultaData tecnico=2650
+
+[ ] C1  Tecnico FRANKLIN JARAMILLO + Fecha 03/09/2026
+        Esperado: OS1025141883 con 1 O/T (OT0000172421)
+        Red: tecnico=2620, ordenServicio=0
+
+[ ] C2  Tecnico FRANKLIN JARAMILLO + OS 1025141883
+        Esperado: la OS con 2 O/T (con OS el servidor trae todas sus O/T)
+
+[ ] C3  Tecnico LUIS GORDILLO + Fecha 18/08/2026
+        Esperado: OS1025141864 (OT0000172371)
+        Red: tecnico=2623
+
+[ ] C4  Tecnico RONY ALVARADO + Fecha 22/05/2026
+        Esperado: OS1025141734 (OT0000172236)
+        Red: tecnico=2423
+
+[ ] C5  Tu usuario (NAVARRETE), cualquier fecha
+        Esperado: "No hay O/Servicio..." (no tienes O/T asignadas)
+
+[ ] C6  TODOS LOS TECNICOS + Fecha 03/09/2026
+        Esperado: vacio  (pregunta abierta para backend)
+        Red: tecnico=0
+
+[ ] C7  Tocar una O/T (por ejemplo la de C3)
+        Esperado (flujo original):
+          Mensaje de confirmacion (Cancelar / Aceptar)
+          -> Aceptar: Recepcion de Taller
+          -> marcar Con/Sin Novedad -> Grabar: formulario de Chequeo
+             con el cliente y el vehiculo de la O/T
+        No guarda en el API (sin llamadas en Red)
+
+
+==========================================================================
+ 4. CHEQUEO > NOVEDAD  (ConsultaSupervisor opcion 7 + ConsultasGeneralesNetsuite)
+==========================================================================
+[ ] N0  Abrir la pestana
+        Esperado: taller del login; combo Novedad con 19 opciones
+                  ("Ninguna" aparece 2 veces)
+        Red: ConsultatecnicoAsignar opcion=6 y ConsultasGeneralesNetsuite opcionWs=6
+
+[ ] N1  Fecha 19/10/2026 + GUAYAQUIL VERNAZA
+        Esperado: 1 tarjeta (OS1025141913 - OT0000172551)
+
+[ ] N2  Fecha 03/09/2026 + GUAYAQUIL VERNAZA
+        Esperado: 3 tarjetas (OS1025141883 x2 y OS1025141884)
+
+[ ] N3  Fecha 23/06/2026 + GUAYAQUIL VERNAZA
+        Esperado: 4 tarjetas (OS1025141803)
+
+[ ] N4  Elegir una novedad y pulsar Grabar
+        Esperado: aviso abajo "...no se envio nada"; sin llamadas en Red
+
+
+==========================================================================
+ NO SE PUEDE PROBAR HOY EN DESA
+==========================================================================
+ - Mas de 1 OS sin recepcion (solo existe la OS1025141913)
+ - OS sin recepcion CON tecnico asignado (no existe)
+ - Fuera Taller / Fuera Ciudad = S (las 18 OS tienen N)
+ - Usuario TECNICO (rol T): hace falta un usuario tecnico de Desa
+ - Talleres MANTA (4) y SANTO DOMINGO (8): sin OS en 2026
+ - MAXIMO ORTIZ (2387) y ALEX RIOS (2537): tienen OS pero no estan
+   en el combo de tecnicos del supervisor
+
+
+==========================================================================
+ LAS 18 OS ENCONTRADAS
+==========================================================================
+ OS              Fecha       Taller            O/T   Recepcion  Tecnico
+ --------------  ----------  ----------------  ----  ---------  ------------------
+ OS1025141913    19/10/2026  10 VERNAZA          1   NO         -
+ OS1025141908    02/10/2026  2 QUITO             1   SI         -
+ OS1025141909    02/10/2026  2 QUITO             1   SI         -
+ OS1025141897    28/09/2026  10 VERNAZA          1   SI         -
+ OS1025141883    03/09/2026  10 VERNAZA          2   SI         2620 FRANKLIN (1 O/T)
+ OS1025141884    03/09/2026  10 VERNAZA          1   SI         -
+ OS1025141864    18/08/2026  10 VERNAZA          1   SI         2623 GORDILLO
+ OS1025141827    28/07/2026  13 FUERA            1   SI         -
+ OS1025141803    23/06/2026  10 VERNAZA          4   SI         -
+ OS1025141798    22/06/2026  1 EXPRESS           1   SI         -
+ OS1025141795    17/06/2026  1 EXPRESS           4   SI         -
+ OS1025141791    15/06/2026  1 EXPRESS           1   SI         -
+ OS1025141792    15/06/2026  1 EXPRESS           1   SI         -
+ OS1025141782    04/06/2026  1 EXPRESS           1   SI         2387 ORTIZ
+ OS1025141783    04/06/2026  1 EXPRESS           4   SI         2537 RIOS (1 O/T)
+ OS1025141734    22/05/2026  1 EXPRESS           1   SI         2423 ALVARADO
+ OS1025141733    21/05/2026  10 VERNAZA          1   SI         -
+ OS1025141620    27/02/2026  13 FUERA            2   SI         -

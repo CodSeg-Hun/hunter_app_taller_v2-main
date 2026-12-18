@@ -1,0 +1,61 @@
+openapi: 3.0.3
+info:
+  title: ApiTaller — Fotos de la recepción (subconjunto)
+  version: v1
+  description: >
+    Contrato de POST /ImagentoServerRecepcion para la spec 005-fotos-recepcion.
+    El Swagger declara el cuerpo como GuardarTrabajoDTO (JSON); la recepción usa
+    solo los campos de abajo. Formato y respuesta confirmados con una prueba real
+    el 21/10/2026 (OS 3461846).
+    Fuente: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa/swagger/v1/swagger.json
+servers:
+  - url: https://hunterapi.hunter.com.ec:9444/ApiTallerDesa
+    description: Desarrollo
+security:
+  - Bearer: []
+paths:
+  /ImagentoServerRecepcion:
+    post:
+      tags: [Trabajo]
+      operationId: imagenToServerRecepcion
+      summary: Guarda UNA foto de la recepción (una llamada por foto).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FotoRecepcion'
+            example:
+              orden: '3461846'
+              usuario: '1161'
+              archivobit: iVBORw0KGgoAAAANSUhEUgAA…
+              origen: REC
+              secuencial: '1'
+              subsidiaria: '2'
+      responses:
+        '200':
+          description: >
+            Arreglo JSON serializado como texto. Éxito = cODIGO "1".
+          content:
+            application/json:
+              schema: { type: string }
+              example: '[{"cODIGO":"1","mENSAJE":"Imagen guardada en el servidor","rUTA":"","sTRIMAGEN":""}]'
+        '401':
+          description: Token vencido. La app renueva el token y reintenta una vez.
+components:
+  securitySchemes:
+    Bearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    FotoRecepcion:
+      type: object
+      required: [orden, usuario, archivobit, origen, secuencial, subsidiaria]
+      properties:
+        orden: { type: string, description: idOrdenServicio de ConsultaRecepcion }
+        usuario: { type: string, description: usuarioId de LoginTaller }
+        archivobit: { type: string, description: Imagen en base64 (sin prefijo data, sin codificar para URL) }
+        origen: { type: string, enum: [REC], description: Fijo para la recepción }
+        secuencial: { type: string, description: Número de la foto (1…N, orden de captura) }
+        subsidiaria: { type: string, description: Id de la subsidiaria de la sesión }
