@@ -4,24 +4,48 @@ workflows:
     max_build_duration: 60
     instance_type: mac_mini_m2
     integrations:
-      app_store_connect: ClaveASC          # el nombre que pusiste en Integrations
+      app_store_connect: ClaveASC          # nombre de la integración en Codemagic
     environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      groups:
+        - api_config                       # grupo con la variable secreta DESA_JSON
+      vars:
+        APP_STORE_APPLE_ID: ""             # ID numérico de la app en App Store Connect (opcional)
       ios_signing:
         distribution_type: app_store
         bundle_identifier: com.AppTaller.miapp
-      vars:
-        XCODE_PROJECT: "AppTaller.xcodeproj"   # si usas CocoaPods: usa el .xcworkspace
-        XCODE_SCHEME: "AppTaller"
-      xcode: latest
     scripts:
+      - name: Dependencias de Flutter
+        script: flutter pub get
+      - name: Configuración del ambiente (API)
+        script: |
+          if [ -n "$DESA_JSON" ]; then
+            echo "$DESA_JSON" > config/desa.json
+          else
+            echo "AVISO: DESA_JSON no está definido; la app se compilará en modo demo."
+            echo "{}" > config/desa.json
+          fi
       - name: Configurar firma
         script: xcode-project use-profiles
-      - name: Subir número de build
-        script: agvtool new-version -all $PROJECT_BUILD_NUMBER
       - name: Compilar IPA
-        script: xcode-project build-ipa --project "$XCODE_PROJECT" --scheme "$XCODE_SCHEME"
+        script: |
+          if [ -n "$APP_STORE_APPLE_ID" ]; then
+            LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
+            BUILD_ARG="--build-number=$((LATEST + 1))"
+          else
+            BUILD_ARG=""                   # usa el número de pubspec.yaml (version: x.y.z+N)
+          fi
+          flutter build ipa --release $BUILD_ARG \
+            --obfuscate --split-debug-info=build/symbols \
+            --dart-define-from-file=config/desa.json \
+            --dart-define=COMPILADO="$(date '+%d/%m/%Y %H:%M')" \
+            --export-options-plist=/Users/builder/export_options.plist
     artifacts:
       - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+      - build/symbols/**
     publishing:
       app_store_connect:
         auth: integration
