@@ -1,4 +1,27 @@
 workflows:
+  # Prueba rápida: compila para el simulador de iOS. No necesita firma ni
+  # cuenta de Apple. Sin DESA_JSON la app arranca en modo demo.
+  ios-simulador:
+    name: iOS Simulador
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Dependencias
+        script: flutter pub get
+      - name: Compilar para simulador
+        script: flutter build ios --simulator --debug
+      - name: Comprimir .app
+        script: |
+          cd build/ios/iphonesimulator
+          zip -r Runner_simulador.zip Runner.app
+    artifacts:
+      - build/ios/iphonesimulator/Runner_simulador.zip
+
+  # Build firmado que se sube a TestFlight (para probar en iPhone real).
   ios-testflight:
     name: iOS TestFlight
     max_build_duration: 60
