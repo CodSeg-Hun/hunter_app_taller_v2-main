@@ -8,10 +8,10 @@ workflows:
     environment:
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: com.tuempresa.miapp
+        bundle_identifier: com.AppTallerLT.miapp
       vars:
-        XCODE_PROJECT: "MiApp.xcodeproj"   # si usas CocoaPods: usa el .xcworkspace
-        XCODE_SCHEME: "MiApp"
+        XCODE_PROJECT: "AppTallerLT.xcodeproj"   # si usas CocoaPods: usa el .xcworkspace
+        XCODE_SCHEME: "AppTallerLT"
       xcode: latest
     scripts:
       - name: Configurar firma
