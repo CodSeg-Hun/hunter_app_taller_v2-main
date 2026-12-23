@@ -4,10 +4,10 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:hunter_demo/repositories/api_client.dart';
-import 'package:hunter_demo/repositories/api_taller.dart';
-import 'package:hunter_demo/repositories/api_taller_repository.dart';
-import 'package:hunter_demo/repositories/mock_taller_repository.dart';
+import 'package:app_taller_lt/repositories/api_client.dart';
+import 'package:app_taller_lt/repositories/api_taller.dart';
+import 'package:app_taller_lt/repositories/api_taller_repository.dart';
+import 'package:app_taller_lt/repositories/mock_taller_repository.dart';
 
 /// Spec 005: contrato de `POST /ImagentoServerRecepcion` y timeout por foto.
 /// La lógica de la cola (orden, reintentos, límite, persistencia) está en

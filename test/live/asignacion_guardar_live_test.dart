@@ -5,12 +5,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hunter_demo/models/session_models.dart';
-import 'package:hunter_demo/models/subsidiaria.dart';
-import 'package:hunter_demo/models/workshop_models.dart';
-import 'package:hunter_demo/repositories/api_client.dart';
-import 'package:hunter_demo/repositories/api_taller.dart';
-import 'package:hunter_demo/repositories/api_taller_repository.dart';
+import 'package:app_taller_lt/models/session_models.dart';
+import 'package:app_taller_lt/models/subsidiaria.dart';
+import 'package:app_taller_lt/models/workshop_models.dart';
+import 'package:app_taller_lt/repositories/api_client.dart';
+import 'package:app_taller_lt/repositories/api_taller.dart';
+import 'package:app_taller_lt/repositories/api_taller_repository.dart';
 
 /// Spec 006 v2 · SC-004: prueba REAL de `POST /GuardartecnicoAsignadoSysHunter`
 /// con el mismo código que el botón *Grabar* (`guardarAsignacion`). ESCRIBE en

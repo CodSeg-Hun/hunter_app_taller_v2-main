@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hunter_demo/screens/salida/salida_screen.dart';
+import 'package:app_taller_lt/screens/salida/salida_screen.dart';
 
 /// Celular en horizontal (A24, 25/11/2026: "Bottom overflowed by 43 pixels"
 /// en Salida con el filtro abierto): la pantalla no debe desbordar.

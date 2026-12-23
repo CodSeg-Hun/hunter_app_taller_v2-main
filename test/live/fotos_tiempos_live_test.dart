@@ -8,8 +8,8 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
-import 'package:hunter_demo/repositories/api_client.dart';
-import 'package:hunter_demo/repositories/api_taller.dart';
+import 'package:app_taller_lt/repositories/api_client.dart';
+import 'package:app_taller_lt/repositories/api_taller.dart';
 
 /// Spec 005 · SC-002: prueba REAL de `POST /ImagentoServerRecepcion` (formato y
 /// tiempos). Crea fotos en la orden indicada: ejecutar solo con autorización.

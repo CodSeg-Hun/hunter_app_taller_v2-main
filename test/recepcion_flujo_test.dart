@@ -3,19 +3,19 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hunter_demo/core/app_config.dart';
-import 'package:hunter_demo/models/photo_item.dart';
-import 'package:hunter_demo/models/reception_models.dart';
-import 'package:hunter_demo/models/session_models.dart';
-import 'package:hunter_demo/models/subsidiaria.dart';
-import 'package:hunter_demo/repositories/api_client.dart';
-import 'package:hunter_demo/repositories/app_repositories.dart';
-import 'package:hunter_demo/repositories/mock_taller_repository.dart';
-import 'package:hunter_demo/repositories/recepcion_mapper.dart';
-import 'package:hunter_demo/screens/reception/reception_detail_screen.dart';
-import 'package:hunter_demo/screens/reception/reception_search_screen.dart';
-import 'package:hunter_demo/screens/reception/tabs/photos_tab.dart';
-import 'package:hunter_demo/state/reception_form.dart';
+import 'package:app_taller_lt/core/app_config.dart';
+import 'package:app_taller_lt/models/photo_item.dart';
+import 'package:app_taller_lt/models/reception_models.dart';
+import 'package:app_taller_lt/models/session_models.dart';
+import 'package:app_taller_lt/models/subsidiaria.dart';
+import 'package:app_taller_lt/repositories/api_client.dart';
+import 'package:app_taller_lt/repositories/app_repositories.dart';
+import 'package:app_taller_lt/repositories/mock_taller_repository.dart';
+import 'package:app_taller_lt/repositories/recepcion_mapper.dart';
+import 'package:app_taller_lt/screens/reception/reception_detail_screen.dart';
+import 'package:app_taller_lt/screens/reception/reception_search_screen.dart';
+import 'package:app_taller_lt/screens/reception/tabs/photos_tab.dart';
+import 'package:app_taller_lt/state/reception_form.dart';
 
 /// Pruebas de widget del flujo de Recepción (specs 002 v2, 004 y 005 v4).
 /// Datos ficticios; no se llama a ningún servidor.

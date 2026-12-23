@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hunter_demo/models/session_models.dart';
-import 'package:hunter_demo/models/subsidiaria.dart';
-import 'package:hunter_demo/repositories/app_repositories.dart';
-import 'package:hunter_demo/screens/main_shell.dart';
+import 'package:app_taller_lt/models/session_models.dart';
+import 'package:app_taller_lt/models/subsidiaria.dart';
+import 'package:app_taller_lt/repositories/app_repositories.dart';
+import 'package:app_taller_lt/screens/main_shell.dart';
 
 /// Pantalla original de Chequeo con datos de ejemplo, junto a la conectada.
 

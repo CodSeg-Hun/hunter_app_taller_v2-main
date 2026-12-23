@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hunter_demo/models/control_calidad.dart';
-import 'package:hunter_demo/repositories/api_client.dart';
-import 'package:hunter_demo/repositories/control_calidad_mapper.dart';
+import 'package:app_taller_lt/models/control_calidad.dart';
+import 'package:app_taller_lt/repositories/api_client.dart';
+import 'package:app_taller_lt/repositories/control_calidad_mapper.dart';
 
 /// Spec 009 · Control de Calidad. Forma real de ConsultarDatosControlNetsuite
 /// (OS1025141809 en Desa, 23/11/2026) con datos ficticios.

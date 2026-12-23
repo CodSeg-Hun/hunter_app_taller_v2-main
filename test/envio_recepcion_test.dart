@@ -2,15 +2,15 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hunter_demo/models/photo_item.dart';
-import 'package:hunter_demo/models/reception_models.dart';
-import 'package:hunter_demo/models/session_models.dart';
-import 'package:hunter_demo/models/subsidiaria.dart';
-import 'package:hunter_demo/repositories/api_client.dart';
-import 'package:hunter_demo/repositories/mock_taller_repository.dart';
-import 'package:hunter_demo/repositories/recepcion_mapper.dart';
-import 'package:hunter_demo/state/envio_recepcion.dart';
-import 'package:hunter_demo/state/reception_form.dart';
+import 'package:app_taller_lt/models/photo_item.dart';
+import 'package:app_taller_lt/models/reception_models.dart';
+import 'package:app_taller_lt/models/session_models.dart';
+import 'package:app_taller_lt/models/subsidiaria.dart';
+import 'package:app_taller_lt/repositories/api_client.dart';
+import 'package:app_taller_lt/repositories/mock_taller_repository.dart';
+import 'package:app_taller_lt/repositories/recepcion_mapper.dart';
+import 'package:app_taller_lt/state/envio_recepcion.dart';
+import 'package:app_taller_lt/state/reception_form.dart';
 
 /// Pruebas de la spec 005 v4: envío EN LÍNEA. Cada foto una vez, se esperan
 /// todas las respuestas y luego se guarda; sin reintentos automáticos.

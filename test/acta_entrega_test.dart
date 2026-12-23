@@ -2,12 +2,12 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hunter_demo/models/workshop_models.dart';
-import 'package:hunter_demo/repositories/app_repositories.dart';
-import 'package:hunter_demo/repositories/mock_taller_repository.dart';
-import 'package:hunter_demo/repositories/recepcion_mapper.dart';
-import 'package:hunter_demo/screens/salida/acta_entrega_screen.dart';
-import 'package:hunter_demo/widgets/firma_pad.dart';
+import 'package:app_taller_lt/models/workshop_models.dart';
+import 'package:app_taller_lt/repositories/app_repositories.dart';
+import 'package:app_taller_lt/repositories/mock_taller_repository.dart';
+import 'package:app_taller_lt/repositories/recepcion_mapper.dart';
+import 'package:app_taller_lt/screens/salida/acta_entrega_screen.dart';
+import 'package:app_taller_lt/widgets/firma_pad.dart';
 
 /// Firma del cliente (opcional) en el acta de entrega de Salida y en la
 /// Recepción, exportada como PNG en base64.

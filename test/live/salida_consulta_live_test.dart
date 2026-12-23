@@ -5,8 +5,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hunter_demo/repositories/api_client.dart';
-import 'package:hunter_demo/repositories/api_taller.dart';
+import 'package:app_taller_lt/repositories/api_client.dart';
+import 'package:app_taller_lt/repositories/api_taller.dart';
 
 /// Salida de Vehículos: consulta REAL (solo lectura) de
 /// `GET /ConsultaRecepcionGeneral` con `opcion` 8 (lista) y 9 (valores), para

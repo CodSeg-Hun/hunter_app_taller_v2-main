@@ -33,4 +33,4 @@ Leyenda: `[x]` hecho y verificado · `[ ]` pendiente · `[B]` bloqueado por preg
 - [x] T015 Campo `tecnico` con el usuario del login en mayúsculas (25/11/2026)
 - [ ] T016 ⏳ Confirmar `tecnico` con un guardado real en Desa
 - [x] T017 Con `MODO_DEBUG`, `email` y `correo` = `daristega@carsegsa.com` (25/11/2026)
-- [x] T018 Observaciones vacías: odómetro, combustible, llave y controles → `0`; fecha y hora → las del teléfono al guardar (27/11/2026)
+- [x] T018 Observaciones vacías: odómetro, combustible, llave y controles → `1` (antes `0`, cambiado el 02/12/2026); fecha y hora → las del teléfono al guardar (27/11/2026)

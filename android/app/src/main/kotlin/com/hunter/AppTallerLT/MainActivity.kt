@@ -1,4 +1,4 @@
-package com.example.hunter_demo
+package com.hunter.AppTallerLT
 
 import io.flutter.embedding.android.FlutterActivity
 

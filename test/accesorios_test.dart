@@ -3,17 +3,17 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:hunter_demo/models/reception_models.dart';
-import 'package:hunter_demo/models/session_models.dart';
-import 'package:hunter_demo/models/subsidiaria.dart';
-import 'package:hunter_demo/repositories/accesorios_mapper.dart';
-import 'package:hunter_demo/repositories/api_client.dart';
-import 'package:hunter_demo/repositories/api_taller.dart';
-import 'package:hunter_demo/repositories/api_taller_repository.dart';
-import 'package:hunter_demo/repositories/mock_taller_repository.dart';
-import 'package:hunter_demo/repositories/recepcion_mapper.dart';
-import 'package:hunter_demo/repositories/taller_repository.dart';
-import 'package:hunter_demo/state/reception_form.dart';
+import 'package:app_taller_lt/models/reception_models.dart';
+import 'package:app_taller_lt/models/session_models.dart';
+import 'package:app_taller_lt/models/subsidiaria.dart';
+import 'package:app_taller_lt/repositories/accesorios_mapper.dart';
+import 'package:app_taller_lt/repositories/api_client.dart';
+import 'package:app_taller_lt/repositories/api_taller.dart';
+import 'package:app_taller_lt/repositories/api_taller_repository.dart';
+import 'package:app_taller_lt/repositories/mock_taller_repository.dart';
+import 'package:app_taller_lt/repositories/recepcion_mapper.dart';
+import 'package:app_taller_lt/repositories/taller_repository.dart';
+import 'package:app_taller_lt/state/reception_form.dart';
 
 /// Pruebas de la spec 003-recepcion-accesorios. Datos ficticios (NFR-002).
 

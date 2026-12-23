@@ -1,6 +1,6 @@
 {
-    "name": "hunter_demo",
-    "short_name": "hunter_demo",
+    "name": "Hunter Taller",
+    "short_name": "Hunter Taller",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",

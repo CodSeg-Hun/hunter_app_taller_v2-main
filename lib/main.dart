@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:hunter_demo/repositories/app_repositories.dart';
-import 'package:hunter_demo/screens/login_screen.dart';
-import 'package:hunter_demo/theme/app_theme.dart';
+import 'package:app_taller_lt/repositories/app_repositories.dart';
+import 'package:app_taller_lt/screens/login_screen.dart';
+import 'package:app_taller_lt/theme/app_theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -16,7 +16,7 @@ class MainApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Hunter Demo',
+      title: 'Hunter Taller',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       home: const LoginScreen(),

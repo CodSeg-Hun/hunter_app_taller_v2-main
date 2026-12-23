@@ -4,18 +4,18 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:hunter_demo/core/app_config.dart';
-import 'package:hunter_demo/models/photo_item.dart';
-import 'package:hunter_demo/models/reception_models.dart';
-import 'package:hunter_demo/models/session_models.dart';
-import 'package:hunter_demo/models/subsidiaria.dart';
-import 'package:hunter_demo/repositories/api_client.dart';
-import 'package:hunter_demo/repositories/api_taller.dart';
-import 'package:hunter_demo/repositories/api_taller_repository.dart';
-import 'package:hunter_demo/repositories/mock_taller_repository.dart';
-import 'package:hunter_demo/repositories/recepcion_dto.dart';
-import 'package:hunter_demo/repositories/recepcion_mapper.dart';
-import 'package:hunter_demo/state/reception_form.dart';
+import 'package:app_taller_lt/core/app_config.dart';
+import 'package:app_taller_lt/models/photo_item.dart';
+import 'package:app_taller_lt/models/reception_models.dart';
+import 'package:app_taller_lt/models/session_models.dart';
+import 'package:app_taller_lt/models/subsidiaria.dart';
+import 'package:app_taller_lt/repositories/api_client.dart';
+import 'package:app_taller_lt/repositories/api_taller.dart';
+import 'package:app_taller_lt/repositories/api_taller_repository.dart';
+import 'package:app_taller_lt/repositories/mock_taller_repository.dart';
+import 'package:app_taller_lt/repositories/recepcion_dto.dart';
+import 'package:app_taller_lt/repositories/recepcion_mapper.dart';
+import 'package:app_taller_lt/state/reception_form.dart';
 
 /// Pruebas de la spec 004-guardar-recepcion. Datos ficticios.
 
@@ -239,16 +239,16 @@ void main() {
       expect(dto['recepcion'], '[TABLET].[20/10/2026].[09:05:07:042]');
     });
 
-    test('observaciones sin llenar: 0 y la fecha y hora del teléfono', () {
+    test('observaciones sin llenar: 1 y la fecha y hora del teléfono', () {
       final dto = RecepcionDto.desde(
         form: ReceptionForm(_orden())..odometro = '  ',
         sesion: _sesion(),
         ahora: DateTime(2026, 11, 27, 9, 7),
       );
-      expect(dto, containsPair('odometro', '0'));
-      expect(dto, containsPair('combustible', '0'));
-      expect(dto, containsPair('llave', '0'));
-      expect(dto, containsPair('control', '0'));
+      expect(dto, containsPair('odometro', '1'));
+      expect(dto, containsPair('combustible', '1'));
+      expect(dto, containsPair('llave', '1'));
+      expect(dto, containsPair('control', '1'));
       expect(dto, containsPair('fecha', '27-11-2026'));
       expect(dto, containsPair('hora', '09:07'));
     });

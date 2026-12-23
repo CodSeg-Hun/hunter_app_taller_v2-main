@@ -3,13 +3,13 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:hunter_demo/models/session_models.dart';
-import 'package:hunter_demo/models/subsidiaria.dart';
-import 'package:hunter_demo/repositories/api_auth_repository.dart';
-import 'package:hunter_demo/repositories/api_client.dart';
-import 'package:hunter_demo/repositories/circuit_breaker.dart';
-import 'package:hunter_demo/repositories/mock_auth_repository.dart';
-import 'package:hunter_demo/screens/app_sections.dart';
+import 'package:app_taller_lt/models/session_models.dart';
+import 'package:app_taller_lt/models/subsidiaria.dart';
+import 'package:app_taller_lt/repositories/api_auth_repository.dart';
+import 'package:app_taller_lt/repositories/api_client.dart';
+import 'package:app_taller_lt/repositories/circuit_breaker.dart';
+import 'package:app_taller_lt/repositories/mock_auth_repository.dart';
+import 'package:app_taller_lt/screens/app_sections.dart';
 
 const _base = 'https://hunterapi.hunter.com.ec:9444/ApiTallerDesa';
 

@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hunter_demo/models/session_models.dart';
-import 'package:hunter_demo/models/subsidiaria.dart';
-import 'package:hunter_demo/models/workshop_models.dart';
-import 'package:hunter_demo/repositories/app_repositories.dart';
-import 'package:hunter_demo/repositories/mock_taller_repository.dart';
-import 'package:hunter_demo/screens/asignacion/asignacion_screen.dart';
-import 'package:hunter_demo/screens/chequeo/chequeo_screen.dart';
+import 'package:app_taller_lt/models/session_models.dart';
+import 'package:app_taller_lt/models/subsidiaria.dart';
+import 'package:app_taller_lt/models/workshop_models.dart';
+import 'package:app_taller_lt/repositories/app_repositories.dart';
+import 'package:app_taller_lt/repositories/mock_taller_repository.dart';
+import 'package:app_taller_lt/screens/asignacion/asignacion_screen.dart';
+import 'package:app_taller_lt/screens/chequeo/chequeo_screen.dart';
 
 /// Pedido del usuario (13/11/2026): Novedad y Asignación solo consultan
 /// cuando el usuario pulsa Buscar (antes buscaban solas al abrir y en

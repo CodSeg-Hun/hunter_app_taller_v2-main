@@ -5,11 +5,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hunter_demo/models/subsidiaria.dart';
-import 'package:hunter_demo/repositories/api_auth_repository.dart';
-import 'package:hunter_demo/repositories/api_client.dart';
-import 'package:hunter_demo/repositories/api_taller.dart';
-import 'package:hunter_demo/repositories/api_taller_repository.dart';
+import 'package:app_taller_lt/models/subsidiaria.dart';
+import 'package:app_taller_lt/repositories/api_auth_repository.dart';
+import 'package:app_taller_lt/repositories/api_client.dart';
+import 'package:app_taller_lt/repositories/api_taller.dart';
+import 'package:app_taller_lt/repositories/api_taller_repository.dart';
 
 /// Prueba REAL contra ApiTaller (Desa). Lee las credenciales de archivos que
 /// no se versionan y nunca imprime el token ni las claves:

@@ -48,3 +48,4 @@ app.*.map.json
 # Credenciales por ambiente: NUNCA versionar (ver config/*.example.json)
 /config/*.json
 !/config/*.example.json
+zgeneralMd/

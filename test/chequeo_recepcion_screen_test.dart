@@ -2,16 +2,16 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hunter_demo/core/app_config.dart';
-import 'package:hunter_demo/models/session_models.dart';
-import 'package:hunter_demo/models/subsidiaria.dart';
-import 'package:hunter_demo/models/workshop_models.dart';
-import 'package:hunter_demo/repositories/api_client.dart';
-import 'package:hunter_demo/repositories/app_repositories.dart';
-import 'package:hunter_demo/repositories/mock_taller_repository.dart';
-import 'package:hunter_demo/screens/chequeo/chequeo_recepcion_screen.dart';
-import 'package:hunter_demo/state/asignacion_state.dart';
-import 'package:hunter_demo/widgets/acta_pdf.dart';
+import 'package:app_taller_lt/core/app_config.dart';
+import 'package:app_taller_lt/models/session_models.dart';
+import 'package:app_taller_lt/models/subsidiaria.dart';
+import 'package:app_taller_lt/models/workshop_models.dart';
+import 'package:app_taller_lt/repositories/api_client.dart';
+import 'package:app_taller_lt/repositories/app_repositories.dart';
+import 'package:app_taller_lt/repositories/mock_taller_repository.dart';
+import 'package:app_taller_lt/screens/chequeo/chequeo_recepcion_screen.dart';
+import 'package:app_taller_lt/state/asignacion_state.dart';
+import 'package:app_taller_lt/widgets/acta_pdf.dart';
 
 /// Auditoría del 11/11/2026: recepción del técnico (Limpiar durante el
 /// envío, Grabar/Continuar) y búsquedas de Asignación que se pisan.

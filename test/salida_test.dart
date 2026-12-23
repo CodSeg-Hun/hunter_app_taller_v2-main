@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hunter_demo/models/workshop_models.dart';
-import 'package:hunter_demo/repositories/documento_pdf.dart';
-import 'package:hunter_demo/repositories/salida_mapper.dart';
+import 'package:app_taller_lt/models/workshop_models.dart';
+import 'package:app_taller_lt/repositories/documento_pdf.dart';
+import 'package:app_taller_lt/repositories/salida_mapper.dart';
 
 /// Spec 009 · Salida de Vehículos. Forma real de ConsultaRecepcionGeneral
 /// (Desa, 23/11/2026) con datos ficticios.

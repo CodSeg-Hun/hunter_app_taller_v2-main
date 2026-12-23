@@ -62,11 +62,11 @@ class RecepcionDto {
       'recibea': form.recibeCliente,
       'entrega': form.entregaCliente,
       'entregaa': form.entregaCliente,
-      // Observaciones sin llenar: 0, y la fecha y hora del teléfono.
-      'odometro': _oDefecto(form.odometro, '0'),
-      'combustible': _oDefecto(form.combustiblePct, '0'),
-      'llave': _oDefecto(form.cantidadLlave, '0'),
-      'control': _oDefecto(form.cantidadControles, '0'),
+      // Observaciones sin llenar: 1, y la fecha y hora del teléfono.
+      'odometro': _oDefecto(form.odometro, '1'),
+      'combustible': _oDefecto(form.combustiblePct, '1'),
+      'llave': _oDefecto(form.cantidadLlave, '1'),
+      'control': _oDefecto(form.cantidadControles, '1'),
       // El formulario guarda dd/MM/yyyy; el API espera dd-MM-yyyy.
       'fecha': _oDefecto(
         form.fechaEntrega,

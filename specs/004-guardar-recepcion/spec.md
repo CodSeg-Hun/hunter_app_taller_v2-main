@@ -57,10 +57,10 @@ global · **O** = orden (`ConsultaRecepcion`) · **F** = formulario de recepció
 | `email` / `correo` | Email (editable). Con `MODO_DEBUG`, los dos van a `daristega@carsegsa.com` (`AppConfig.correoDebug`) para no escribir al cliente | F | ✅ |
 | `recibe` / `recibea` | Recibe Cliente | F | ✅ |
 | `entrega` / `entregaa` | Entrega Cliente | F | ✅ |
-| `odometro` | Odómetro; vacío → `0` | F | ✅ (vacío → 0, 27/11/2026) |
-| `combustible` | Combustible %; vacío → `0` | F | ✅ (vacío → 0, 27/11/2026) |
-| `llave` | Cantidad Llave; vacío → `0` | F | ✅ (vacío → 0, 27/11/2026) |
-| `control` | Cantidad Controles; vacío → `0` | F | ✅ (vacío → 0, 27/11/2026) |
+| `odometro` | Odómetro; vacío → `1` | F | ✅ (vacío → 1, 02/12/2026; antes 0) |
+| `combustible` | Combustible %; vacío → `1` | F | ✅ (vacío → 1, 02/12/2026; antes 0) |
+| `llave` | Cantidad Llave; vacío → `1` | F | ✅ (vacío → 1, 02/12/2026; antes 0) |
+| `control` | Cantidad Controles; vacío → `1` | F | ✅ (vacío → 1, 02/12/2026; antes 0) |
 | `fecha` | Fecha Entrega en **`dd-MM-yyyy`**; vacía → fecha del teléfono al guardar | F | ✅ (27/11/2026) |
 | `hora` | Hora de Entrega `HH:mm`; vacía → hora del teléfono al guardar | F | ✅ (27/11/2026) |
 | `accesorios` | Códigos marcados separados por coma (`A1,A2,…`); en demo, la descripción | F | ✅ |

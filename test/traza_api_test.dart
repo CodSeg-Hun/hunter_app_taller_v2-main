@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:hunter_demo/repositories/traza_api.dart';
+import 'package:app_taller_lt/repositories/traza_api.dart';
 
 /// La traza de API (spec 005, HU-6) muestra lo enviado y lo devuelto sin
 /// claves, tokens ni imágenes completas.

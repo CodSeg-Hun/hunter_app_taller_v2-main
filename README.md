@@ -62,7 +62,7 @@ La entrada **"Original"** (Chequeo con datos de ejemplo, `lib/screens/chequeo_or
   - `package_info_plus` — versión de la app en el login.
   - `intl` — formato y parseo de fechas (`dd/MM/yyyy`).
   - `flutter_lints` (dev) — reglas de análisis estático.
-- **Plataformas:** Android (principal) y Chrome para desarrollo. Identificador Android: `com.example.hunter_demo` (cambiarlo obliga a reinstalar en los equipos).
+- **Plataformas:** Android (principal) y Chrome para desarrollo. Identificador Android: `com.hunter.AppTallerLT` (cambiarlo obliga a reinstalar en los equipos).
 - **Permisos nativos:** Android declara `INTERNET` y ubicación (`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`); iOS declara cámara, galería y micrófono en `Info.plist`.
 
 Requisitos para compilar: Flutter SDK (`flutter doctor` en verde para la plataforma objetivo) y Android SDK.
